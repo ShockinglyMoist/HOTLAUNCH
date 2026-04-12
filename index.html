@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔮OPEN SOURCERY🔮 - Start.me</title>
+    <style>
+        /* ===== GOOGLE FONTS IMPORT ===== */
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+        /* ===== CSS CUSTOM PROPERTIES (Theme Variables) ===== */
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-dark-secondary: #12121a;
+            --bg-overlay: rgba(10, 10, 15, 0.8);
+            --bg-card: #1a1a25;
+            --bg-search: #232328;
+            --bg-tab-inactive: rgba(255, 255, 255, 0.05);
+            --bg-tab-active: rgba(0, 255, 213, 0.12);
+            --text-primary: #ffffff;
+            --text-active-tab: #00ffd5;
+            --text-muted: rgba(255, 255, 255, 0.7);
+            --accent-cyan: #00ffd5;
+            --accent-warm: #ffaa00;
+            --accent-r: 0;
+            --accent-g: 255;
+            --accent-b: 213;
+            --accent-warm-r: 255;
+            --accent-warm-g: 170;
+            --accent-warm-b: 0;
+            --card-shadow: rgba(0, 255, 213, 0.05) 0 0 20px;
+            --card-shadow-hover: rgba(0, 255, 213, 0.15) 0 0 30px;
+            --card-radius: 6px;
+            --grid-gap: 19px;
+            --header-height: 46px;
+            --widget-header-height: 48px;
+            --font-display: 'Share Tech Mono', monospace;
+            --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+        }
+
+        /* ===== GLOBAL STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-dark);
+            background-image:
+                linear-gradient(0deg, var(--bg-overlay), var(--bg-overlay)),
+                radial-gradient(ellipse at 20% 50%, rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.03), transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(var(--accent-warm-r), var(--accent-warm-g), var(--accent-warm-b), 0.02), transparent 50%),
+                url('data:image/svg+xml,%3Csvg xmlns%3D%22http%3A//www.w3.org/2000/svg%22 width%3D%22100%22 height%3D%22100%22%3E%3Cdefs%3E%3CpatternId%3D%22scanlines%22 patternUnits%3D%22userSpaceOnUse%22 width%3D%22100%22 height%3D%224%22%3E%3Cline x1%3D%220%22 y1%3D%220%22 x2%3D%22100%22 y2%3D%220%22 stroke%3D%22%23ffffff%22 stroke-width%3D%221%22 opacity%3D%22.02%22/%3E%3C/pattern%3E%3C/defs%3E%3Crect width%3D%22100%22 height%3D%22100%22 fill%3D%22url(%23scanlines)%22/%3E%3C/svg%3E');
+            background-attachment: fixed;
+            background-size: cover;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            height: var(--header-height);
+            background-color: rgba(10, 10, 15, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            gap: 16px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 280px;
+        }
+
+        .header h1 {
+            font-family: var(--font-display) !important;
+            letter-spacing: 1px !important;
+        }
+
+        .header h1:hover {
+            text-shadow: 0 0 20px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.8) !important;
+        }
+
+        .header-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 0;
+            font-family: var(--font-display);
+            letter-spacing: 1px;
+            color: var(--text-primary);
+            text-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+            transition: all 0.3s;
+        }
+
+        .avatar-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, #00ccaa 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0a0a0f;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+            transition: all 0.3s;
+        }
+
+        .avatar-circle:hover {
+            box-shadow: 0 0 25px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.8);
+        }
+
+        .header-search {
+            flex: 1;
+            max-width: 280px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px;
+            background-color: rgba(35, 35, 40, 0.6);
+            border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
+            border-radius: var(--card-radius);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: var(--font-display);
+            transition: all 0.2s;
+        }
+
+        .search-input::placeholder {
+            color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
+            font-size: 14px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            background-color: rgba(35, 35, 40, 0.9);
+            border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+            box-shadow: 0 0 12px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
+        }
+
+        /* ===== NAV TABS ===== */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-tab {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: var(--font-display);
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+        }
+
+        .nav-tab.active {
+            background-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.12);
+            color: var(--text-active-tab);
+            border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+            box-shadow: 0 0 15px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .container {
+            max-width: 1800px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px 40px;
+        }
+
+        /* ===== GRID LAYOUT ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--grid-gap);
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 1200px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== COLUMN LAYOUT ===== */
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: var(--grid-gap);
+        }
+
+        /* ===== WIDGET STYLES ===== */
+        .widget {
+            position: relative;
+            background-color: var(--bg-card);
+            border-radius: var(--card-radius);
+            border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.1);
+            box-shadow: var(--card-shadow);
+            overflow: visible;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s;
+            animation: widgetFadeIn 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .widget:hover {
+            border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+            box-shadow: var(--card-shadow-hover);
+        }
+
+        .widget-header {
+            height: var(--widget-header-height);
+            background-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.03);
+            padding: 0 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08);
+            cursor: grab;
+            user-select: none;
+            transition: all 0.2s;
+        }
+
+        .widget-header:active {
+            cursor: grabbing;
+        }
+
+        .widget:hover .widget-header {
+            background-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
+            border-bottom-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
+        }
+
+        .widget-title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            cursor: pointer;
+            overflow: hidden;
+            min-width: 0;
+        }
+
+        .widget-title {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 34px;
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .widget-chevron {
+            display: inline-block;
+            transition: transform 0.2s;
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .widget.collapsed .widget-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .widget-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .widget-menu-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: var(--card-radius);
+            font-size: 16px;
+            opacity: 0;
+            transition: all 0.2s;
+        }
+
+        .widget:hover .widget-menu-btn {
+            opacity: 1;
+        }
+
+        .widget-menu-btn:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            opacity: 1;
+        }
+
+        .widget-menu {
+            position: absolute;
+            right: 8px;
+            top: 40px;
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--card-radius);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            width: auto;
+            white-space: nowrap;
+            padding: 4px 0;
+            z-index: 200;
+            display: none;
+        }
+
+        .widget-menu.active {
+            display: block;
+        }
+
+        .widget-menu-item {
+            display: block;
+            padding: 6px 16px 6px 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .widget-menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .widget-menu-item.submenu-toggle::after {
+            content: '▶';
+            float: right;
+            font-size: 11px;
+        }
+
+        .widget-body {
+            flex: 1;
+            padding: 12px;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .widget.collapsed .widget-body {
+            display: none;
+        }
+
+        /* ===== BOOKMARK STYLES ===== */
+        .bookmarks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .bookmark {
+            padding: 6px 8px;
+            border-radius: var(--card-radius);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            position: relative;
+            border-left: 2px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0);
+        }
+
+        .bookmark:hover {
+            background-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08);
+            border-left-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+            padding-left: 10px;
+        }
+
+        .bookmark-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .bookmark-link {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 13px;
+            line-height: 22px;
+            font-family: var(--font-body);
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: color 0.2s;
+        }
+
+        .bookmark:hover .bookmark-link {
+            color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.9);
+        }
+
+        .bookmark-link:visited {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* ===== TEXT WIDGET STYLES ===== */
+        .text-widget-body {
+            font-size: 14px;
+            line-height: 20px;
+            color: var(--text-muted);
+        }
+
+        .text-widget-body strong {
+            color: var(--text-primary);
+        }
+
+        .text-widget-body p {
+            margin: 0;
+        }
+
+        /* ===== SEARCH BAR ===== */
+        .central-search {
+            width: 100%;
+            max-width: 600px;
+            margin: 24px auto;
+        }
+
+        .search-bar-input {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: rgba(35, 35, 40, 0.5);
+            border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: var(--font-display);
+            letter-spacing: 0.3px;
+            transition: all 0.3s;
+        }
+
+        .search-bar-input::placeholder {
+            color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
+            font-size: 14px;
+        }
+
+        .search-bar-input:focus {
+            outline: none;
+            background-color: rgba(35, 35, 40, 0.8);
+            border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.6);
+            box-shadow: 0 0 20px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.25);
+        }
+
+        /* ===== BOOKMARK FILTER SEARCH ===== */
+        .widget-search-wrapper {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .widget-search-input {
+            flex: 1;
+            padding: 6px 8px;
+            background-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.04);
+            border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
+            border-radius: var(--card-radius);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: var(--font-body);
+            transition: all 0.2s;
+        }
+
+        .widget-search-input::placeholder {
+            color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+        }
+
+        .widget-search-input:focus {
+            outline: none;
+            background-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08);
+            border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
+            box-shadow: 0 0 10px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
+        }
+
+        .search-clear-btn {
+            background: none;
+            border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
+            color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.6);
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: var(--card-radius);
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .search-clear-btn:hover {
+            color: var(--text-active-tab);
+            border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+            background-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.1);
+        }
+
+        /* ===== BOOKMARK CONTEXT MENU ===== */
+        .bookmark-context-menu {
+            position: fixed;
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--card-radius);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            width: auto;
+            white-space: nowrap;
+            padding: 4px 0;
+            z-index: 300;
+            display: none;
+        }
+
+        .bookmark-context-menu.active {
+            display: block;
+        }
+
+        .context-menu-item {
+            display: block;
+            padding: 6px 16px 6px 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .context-menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* ===== HIDDEN CLASS ===== */
+        .hidden {
+            display: none !important;
+        }
+
+        /* ===== WARNING CARD SPECIAL ===== */
+        .warning-text {
+            color: var(--text-primary);
+        }
+
+        .warning-prefix {
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        /* ===== DRAG AND DROP STYLES ===== */
+        .widget.dragging {
+            opacity: 0.4;
+            transform: scale(0.98);
+        }
+
+        .widget.drag-over {
+            border-top: 2px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.6);
+        }
+
+        .column.drag-over-column {
+            background-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
+            border-radius: 4px;
+        }
+
+        /* ===== COLUMN IMPORT BUTTON ===== */
+        .column-import-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px;
+            margin-top: 4px;
+            background-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.03);
+            border: 1px dashed rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
+            border-radius: var(--card-radius);
+            color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .column-import-btn:hover {
+            background-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08);
+            color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.7);
+            border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes widgetFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Staggered animation delays for widgets */
+        .widget:nth-child(1) { animation-delay: 0.05s; }
+        .widget:nth-child(2) { animation-delay: 0.1s; }
+        .widget:nth-child(3) { animation-delay: 0.15s; }
+        .widget:nth-child(4) { animation-delay: 0.2s; }
+        .widget:nth-child(5) { animation-delay: 0.25s; }
+        .widget:nth-child(6) { animation-delay: 0.3s; }
+        .widget:nth-child(7) { animation-delay: 0.35s; }
+        .widget:nth-child(8) { animation-delay: 0.4s; }
+        .widget:nth-child(n+9) { animation-delay: 0.45s; }
+
+        /* ===== THEME PICKER ===== */
+        .theme-picker-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        .theme-picker {
+            background-color: var(--bg-search);
+            color: var(--text-primary);
+            border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+            border-radius: var(--card-radius);
+            padding: 5px 8px;
+            font-size: 12px;
+            font-family: var(--font-display);
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .theme-picker:hover {
+            border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.6);
+        }
+
+        .theme-picker option {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+        <div class="header-left">
+            <div class="avatar-circle">🔮</div>
+            <h1 class="header-title">OPEN SOURCERY</h1>
+        </div>
+
+        <div class="header-search">
+            <input
+                type="text"
+                class="search-input"
+                id="bookmarkSearch"
+                placeholder="Search bookmarks..."
+            >
+        </div>
+
+        <div class="theme-picker-wrapper">
+            <select id="themePicker" class="theme-picker" title="Select theme">
+                <option value="cyberpunk">⚡ Cyberpunk</option>
+                <option value="classic-dark">🌑 Classic Dark</option>
+                <option value="hacker-green">💚 Matrix</option>
+                <option value="amber-terminal">🟠 Amber Terminal</option>
+                <option value="midnight-blue">🔵 Midnight</option>
+                <option value="arctic">❄️ Arctic</option>
+                <option value="hotdog-stand">🌭 Hot Dog Stand</option>
+            </select>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="all">All</button>
+            <button class="nav-tab" data-tab="ctf">CTF & Games</button>
+            <button class="nav-tab" data-tab="learn">Learn</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- ===== CENTRAL SEARCH BAR ===== -->
+        <div class="central-search">
+            <input
+                type="text"
+                class="search-bar-input"
+                id="googleSearch"
+                placeholder="🔍 Search the web..."
+            >
+        </div>
+
+        <!-- ===== MAIN GRID ===== -->
+        <div class="grid">
+            <!-- COLUMN 1 -->
+            <div class="column">
+                <!-- WARNING -->
+                <div class="widget" data-widget="warning">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">WARNING</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="text-widget-body">
+                            <span class="warning-prefix">A WARNING:</span> <span class="warning-text">You are responsible for your own due diligence when visiting webpages. These are wild, wild west websites. Proceed with caution.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation - TABS AT THE TOP -->
+                <div class="widget" data-widget="navigation">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">Navigation - TABS AT THE TOP</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="text-widget-body">
+                            I. Open Sourcery<br>
+                            II. Find<br>
+                            III. Enumerate<br>
+                            IV. Locate<br>
+                            V. Establish<br>
+                            VI. Connect<br>
+                            VII. Move<br>
+                            VIII. Money<br>
+                            VIV. Learn
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Jacks of All Trades -->
+                <div class="widget" data-widget="jacks">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">Jacks of All Trades</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="widget-search-wrapper">
+                            <input type="text" class="widget-search-input" placeholder="Filter...">
+                            <button class="search-clear-btn" style="display: none;">×</button>
+                        </div>
+                        <div class="bookmarks-list">
+                            <a href="https://centralops.net/co/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="CentralOps">
+                                <div class="bookmark-icon" style="background: hsl(120, 65%, 45%);">CO</div>
+                                <span class="bookmark-link">CentralOps</span>
+                            </a>
+                            <a href="https://intelx.io/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Intelx.io">
+                                <div class="bookmark-icon" style="background: hsl(45, 75%, 45%);">II</div>
+                                <span class="bookmark-link">Intelx.io</span>
+                            </a>
+                            <a href="https://www.osintcombine.com/tools" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINTCombine">
+                                <div class="bookmark-icon" style="background: hsl(200, 75%, 45%);">OC</div>
+                                <span class="bookmark-link">OSINTCombine</span>
+                            </a>
+                            <a href="https://socialblade.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Socialblade">
+                                <div class="bookmark-icon" style="background: hsl(270, 65%, 45%);">SB</div>
+                                <span class="bookmark-link">Socialblade</span>
+                            </a>
+                            <a href="https://www.smat-app.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="SMAT">
+                                <div class="bookmark-icon" style="background: hsl(15, 80%, 45%);">SM</div>
+                                <span class="bookmark-link">SMAT</span>
+                            </a>
+                            <a href="https://osintframework.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="The OSINT Framework by Justin Nordine">
+                                <div class="bookmark-icon" style="background: hsl(60, 70%, 45%);">OF</div>
+                                <span class="bookmark-link">The OSINT Framework by Justin Nordine</span>
+                            </a>
+                            <a href="https://github.com/ilovecode2018/awesome-osint" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="ilove OSINT on Github">
+                                <div class="bookmark-icon" style="background: hsl(300, 65%, 45%);">IO</div>
+                                <span class="bookmark-link">ilove OSINT on Github</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- General Social Media Info -->
+                <div class="widget" data-widget="social">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">General Social Media Info</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="widget-search-wrapper">
+                            <input type="text" class="widget-search-input" placeholder="Filter...">
+                            <button class="search-clear-btn" style="display: none;">×</button>
+                        </div>
+                        <div class="bookmarks-list">
+                            <a href="https://conversationprism.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="The Conversation Prism">
+                                <div class="bookmark-icon" style="background: hsl(180, 70%, 45%);">CP</div>
+                                <span class="bookmark-link">The Conversation Prism: the social media landscape</span>
+                            </a>
+                            <a href="https://vincos.it/world-map-of-social-networks/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="World Map of Social Networks">
+                                <div class="bookmark-icon" style="background: hsl(250, 70%, 45%);">WM</div>
+                                <span class="bookmark-link">World Map of Social Networks</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other Start.me Pages -->
+                <div class="widget" data-widget="startme">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">Other Start.me Pages</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="widget-search-wrapper">
+                            <input type="text" class="widget-search-input" placeholder="Filter...">
+                            <button class="search-clear-btn" style="display: none;">×</button>
+                        </div>
+                        <div class="bookmarks-list">
+                            <a href="https://start.me/p/DPYPMz/the-ultimate-osint-collection" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="The Ultimate OSINT Collection">
+                                <div class="bookmark-icon" style="background: hsl(20, 75%, 45%);">TU</div>
+                                <span class="bookmark-link">The Ultimate OSINT Collection</span>
+                            </a>
+                            <a href="https://start.me/p/rx6Qj8/nixintel-s-osint-resource-list" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Nixintels OSINT Resource List">
+                                <div class="bookmark-icon" style="background: hsl(340, 65%, 45%);">NR</div>
+                                <span class="bookmark-link">Nixintels OSINT Resource List</span>
+                            </a>
+                            <a href="https://start.me/p/m6XQ08/osint" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINTTechnisette">
+                                <div class="bookmark-icon" style="background: hsl(80, 70%, 45%);">OT</div>
+                                <span class="bookmark-link">OSINTTechnisette</span>
+                            </a>
+                            <a href="https://start.me/p/7kxyy2/osint-tools-curated-by-lorand-bodo" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT Tools (curated by Lorand Bodo)">
+                                <div class="bookmark-icon" style="background: hsl(140, 70%, 45%);">LB</div>
+                                <span class="bookmark-link">OSINT Tools (curated by Lorand Bodo)</span>
+                            </a>
+                            <a href="https://start.me/p/ZME8nR/osint" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT">
+                                <div class="bookmark-icon" style="background: hsl(200, 75%, 45%);">OS</div>
+                                <span class="bookmark-link">OSINT</span>
+                            </a>
+                            <a href="https://start.me/p/BnrMKd/01-nordic-osint-resource-hub" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Nordic OSINT (Resource HUB)">
+                                <div class="bookmark-icon" style="background: hsl(260, 70%, 45%);">NO</div>
+                                <span class="bookmark-link">Nordic OSINT (Resource HUB)</span>
+                            </a>
+                            <a href="https://start.me/p/ZGAzN7/verification-toolset" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Verification Toolset">
+                                <div class="bookmark-icon" style="background: hsl(40, 80%, 45%);">VT</div>
+                                <span class="bookmark-link">Verification Toolset</span>
+                            </a>
+                            <a href="https://start.me/p/m6OJgv/the-bbc-africa-eye-forensics-dashboard" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="The BBC Africa Eye /Forensics Dashboard">
+                                <div class="bookmark-icon" style="background: hsl(140, 65%, 45%);">BA</div>
+                                <span class="bookmark-link">The BBC Africa Eye /Forensics Dashboard</span>
+                            </a>
+                            <a href="https://start.me/p/L1rEYQ/osint4all" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT4ALL">
+                                <div class="bookmark-icon" style="background: hsl(100, 65%, 45%);">O4</div>
+                                <span class="bookmark-link">OSINT4ALL</span>
+                            </a>
+                            <a href="https://start.me/p/aLe0vp/osint-resources-in-canada" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT Resources in Canada">
+                                <div class="bookmark-icon" style="background: hsl(160, 70%, 45%);">OC</div>
+                                <span class="bookmark-link">OSINT Resources in Canada</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 2 -->
+            <div class="column">
+                <!-- Dedication & Acknowledgement -->
+                <div class="widget" data-widget="dedication">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">Dedication & Acknowledgement</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="text-widget-body">
+                            <p>I dedicate this page to my students. It is my greatest hope that this provides you light in dark places. Never forget- you're a wizard, Harry.</p>
+                            <p style="margin-top: 12px;">Also, YOU ARE NOT A WEATHERMAN.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CTFs & Games -->
+                <div class="widget" data-widget="ctf">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">CTFs & Games</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="widget-search-wrapper">
+                            <input type="text" class="widget-search-input" placeholder="Filter...">
+                            <button class="search-clear-btn" style="display: none;">×</button>
+                        </div>
+                        <div class="bookmarks-list">
+                            <a href="https://kasescenarios.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Kase Scenarios">
+                                <div class="bookmark-icon" style="background: hsl(0, 75%, 45%);">KS</div>
+                                <span class="bookmark-link">Kase Scenarios</span>
+                            </a>
+                            <a href="https://www.osintdojo.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT Dojo">
+                                <div class="bookmark-icon" style="background: hsl(30, 80%, 45%);">OD</div>
+                                <span class="bookmark-link">OSINT Dojo</span>
+                            </a>
+                            <a href="https://www.tracelabs.org/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="TraceLabs">
+                                <div class="bookmark-icon" style="background: hsl(60, 75%, 45%);">TL</div>
+                                <span class="bookmark-link">TraceLabs</span>
+                            </a>
+                            <a href="https://geoguessr.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="GeoGuessr">
+                                <div class="bookmark-icon" style="background: hsl(120, 70%, 45%);">GG</div>
+                                <span class="bookmark-link">GeoGuessr</span>
+                            </a>
+                            <a href="https://cyberdefenders.org/labs/38" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="CyberDefenders Blue Team CTF Challenges">
+                                <div class="bookmark-icon" style="background: hsl(180, 70%, 45%);">CB</div>
+                                <span class="bookmark-link">CyberDefenders Blue Team CTF Challenges</span>
+                            </a>
+                            <a href="https://ctf.hackthebox.eu/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="HackTheBox CTFs">
+                                <div class="bookmark-icon" style="background: hsl(240, 70%, 45%);">HB</div>
+                                <span class="bookmark-link">HackTheBox CTFs</span>
+                            </a>
+                            <a href="https://tryhackme.com/room/ohsint" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="TryHackMe OhSINT">
+                                <div class="bookmark-icon" style="background: hsl(300, 70%, 45%);">OH</div>
+                                <span class="bookmark-link">TryHackMe OhSINT</span>
+                            </a>
+                            <a href="https://tryhackme.com/room/geolocatingimages" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Tryhackme Geolocating Images">
+                                <div class="bookmark-icon" style="background: hsl(20, 80%, 45%);">GI</div>
+                                <span class="bookmark-link">Tryhackme Geolocating Images</span>
+                            </a>
+                            <a href="https://tryhackme.com/room/googledorking" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Tryhackme Google Dorking">
+                                <div class="bookmark-icon" style="background: hsl(80, 70%, 45%);">GD</div>
+                                <span class="bookmark-link">Tryhackme Google Dorking</span>
+                            </a>
+                            <a href="https://tryhackme.com/room/searchlightosint" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Tryhackme Searchlight IMINT">
+                                <div class="bookmark-icon" style="background: hsl(140, 70%, 45%);">SI</div>
+                                <span class="bookmark-link">Tryhackme Searchlight IMINT</span>
+                            </a>
+                            <a href="https://www.reddit.com/r/PictureGame/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Reddit PictureGame">
+                                <div class="bookmark-icon" style="background: hsl(200, 75%, 45%);">RP</div>
+                                <span class="bookmark-link">https://www.reddit.com/r/PictureGame/</span>
+                            </a>
+                            <a href="https://ctf.cybersoc.wales/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="CyberSoc">
+                                <div class="bookmark-icon" style="background: hsl(260, 70%, 45%);">CS</div>
+                                <span class="bookmark-link">CyberSoc</span>
+                            </a>
+                            <a href="https://gralhix.com/list-of-osint-exercises/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="List of OSINT Exercises">
+                                <div class="bookmark-icon" style="background: hsl(40, 80%, 45%);">LO</div>
+                                <span class="bookmark-link">List of OSINT Exercises</span>
+                            </a>
+                            <a href="https://sector035.nl/quiz/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Sector035's OSINT Quizzes">
+                                <div class="bookmark-icon" style="background: hsl(100, 70%, 45%);">SQ</div>
+                                <span class="bookmark-link">Sector035's OSINT Quizzes</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 3 -->
+            <div class="column">
+                <!-- Podcasts -->
+                <div class="widget" data-widget="podcasts">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">Podcasts</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="widget-search-wrapper">
+                            <input type="text" class="widget-search-input" placeholder="Filter...">
+                            <button class="search-clear-btn" style="display: none;">×</button>
+                        </div>
+                        <div class="bookmarks-list">
+                            <a href="https://www.bellingcat.com/category/resources/podcasts/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Bellingcat Podcast">
+                                <div class="bookmark-icon" style="background: hsl(160, 70%, 45%);">BP</div>
+                                <span class="bookmark-link">Bellingcat Podcast</span>
+                            </a>
+                            <a href="https://thecyberwire.com/podcasts/hacking-humans" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Hacking Humans Podcast">
+                                <div class="bookmark-icon" style="background: hsl(220, 75%, 45%);">HH</div>
+                                <span class="bookmark-link">Hacking Humans Podcast</span>
+                            </a>
+                            <a href="https://anchor.fm/layer-8-podcast" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Layer 8 Podcast">
+                                <div class="bookmark-icon" style="background: hsl(40, 80%, 45%);">L8</div>
+                                <span class="bookmark-link">Layer 8 Podcast</span>
+                            </a>
+                            <a href="https://malicious.life/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Malicious Life">
+                                <div class="bookmark-icon" style="background: hsl(100, 70%, 45%);">ML</div>
+                                <span class="bookmark-link">Malicious Life</span>
+                            </a>
+                            <a href="https://anchor.fm/osintcurious" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINTCurious Podcast">
+                                <div class="bookmark-icon" style="background: hsl(160, 75%, 45%);">OCP</div>
+                                <span class="bookmark-link">OSINTCurious Podcast</span>
+                            </a>
+                            <a href="https://podcasts.apple.com/us/podcast/pi-perspectives/id1481502619" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="PI Perspectives on Apple Podcasts">
+                                <div class="bookmark-icon" style="background: hsl(280, 70%, 45%);">PP</div>
+                                <span class="bookmark-link">PI Perspectives on Apple Podcasts</span>
+                            </a>
+                            <a href="https://www.workmanforensics.com/the-podcast" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Workman Forensics">
+                                <div class="bookmark-icon" style="background: hsl(0, 75%, 45%);">WF</div>
+                                <span class="bookmark-link">Workman Forensics</span>
+                            </a>
+                            <a href="https://inteltechniques.com/podcast.html" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="The Privacy, Security, & OSINT Show">
+                                <div class="bookmark-icon" style="background: hsl(60, 75%, 45%);">PS</div>
+                                <span class="bookmark-link">The Privacy, Security, & OSINT Show</span>
+                            </a>
+                            <a href="https://podcasts.apple.com/us/podcast/the-world-of-intelligence/id1477524651" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="The World of Intelligence Podcast">
+                                <div class="bookmark-icon" style="background: hsl(120, 70%, 45%);">WI</div>
+                                <span class="bookmark-link">The World of Intelligence Podcast</span>
+                            </a>
+                            <a href="https://podcast.shadowdragon.io/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="ShadowDragon: Podcast">
+                                <div class="bookmark-icon" style="background: hsl(240, 70%, 45%);">SD</div>
+                                <span class="bookmark-link">ShadowDragon: Podcast</span>
+                            </a>
+                            <a href="https://darknetdiaries.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Darknet Diaries">
+                                <div class="bookmark-icon" style="background: hsl(300, 70%, 45%);">DD</div>
+                                <span class="bookmark-link">Darknet Diaries</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Books -->
+                <div class="widget" data-widget="books">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">Books</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="widget-search-wrapper">
+                            <input type="text" class="widget-search-input" placeholder="Filter...">
+                            <button class="search-clear-btn" style="display: none;">×</button>
+                        </div>
+                        <div class="bookmarks-list">
+                            <a href="https://inteltechniques.com/book1.html" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Books by Michael Bazzell">
+                                <div class="bookmark-icon" style="background: hsl(20, 80%, 45%);">MB</div>
+                                <span class="bookmark-link">Books by Michael Bazzell</span>
+                            </a>
+                            <a href="https://www.bellingcat.com/book/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="We Are Bellingcat">
+                                <div class="bookmark-icon" style="background: hsl(100, 70%, 45%);">WB</div>
+                                <span class="bookmark-link">We Are Bellingcat</span>
+                            </a>
+                            <a href="https://www.amazon.com/Deep-Dive-Exploring-Real-world-Intelligence/dp/1119933242" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Deep Dive by Rae Baker">
+                                <div class="bookmark-icon" style="background: hsl(180, 70%, 45%);">DB</div>
+                                <span class="bookmark-link">Deep Dive by Rae Baker</span>
+                            </a>
+                            <a href="https://www.amazon.com/Open-Source-Intelligence-Methods-Tools/dp/1484232127" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Open Source Intelligence Methods and Tools">
+                                <div class="bookmark-icon" style="background: hsl(260, 70%, 45%);">OS</div>
+                                <span class="bookmark-link">Open Source Intelligence Methods and Tools: A Practical Guide</span>
+                            </a>
+                            <a href="https://www.amazon.com/Operator-Handbook-Team-OSINT-Reference/dp/B085RR67H5" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Operator Handbook">
+                                <div class="bookmark-icon" style="background: hsl(40, 80%, 45%);">OH</div>
+                                <span class="bookmark-link">Operator Handbook: Red Team + OSINT + Blue Team Reference</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Blogs -->
+                <div class="widget" data-widget="blogs">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">Blogs</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="widget-search-wrapper">
+                            <input type="text" class="widget-search-input" placeholder="Filter...">
+                            <button class="search-clear-btn" style="display: none;">×</button>
+                        </div>
+                        <div class="bookmarks-list">
+                            <a href="https://osintcurio.us/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="We are OSINTCurio.us">
+                                <div class="bookmark-icon" style="background: hsl(150, 70%, 45%);">WO</div>
+                                <span class="bookmark-link">We are OSINTCurio.us</span>
+                            </a>
+                            <a href="https://www.osintcombine.com/blog" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="osint combine">
+                                <div class="bookmark-icon" style="background: hsl(30, 80%, 45%);">OC</div>
+                                <span class="bookmark-link">osint combine</span>
+                            </a>
+                            <a href="https://krebsonsecurity.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Krebs on Security">
+                                <div class="bookmark-icon" style="background: hsl(200, 75%, 45%);">KO</div>
+                                <span class="bookmark-link">Krebs on Security</span>
+                            </a>
+                            <a href="https://www.digitaldigging.org/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Digital Digging by Henk van Ess">
+                                <div class="bookmark-icon" style="background: hsl(260, 70%, 45%);">DD</div>
+                                <span class="bookmark-link">Digital Digging by Henk van Ess</span>
+                            </a>
+                            <a href="https://www.hackers-arise.com/osint" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Hackers Arise">
+                                <div class="bookmark-icon" style="background: hsl(80, 70%, 45%);">HA</div>
+                                <span class="bookmark-link">Hackers Arise</span>
+                            </a>
+                            <a href="https://nixintel.info/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="NixIntel">
+                                <div class="bookmark-icon" style="background: hsl(320, 75%, 45%);">NI</div>
+                                <span class="bookmark-link">NixIntel</span>
+                            </a>
+                            <a href="https://forensic-architecture.org/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Investigations ← Forensic Architecture">
+                                <div class="bookmark-icon" style="background: hsl(160, 70%, 45%);">FA</div>
+                                <span class="bookmark-link">Investigations ← Forensic Architecture</span>
+                            </a>
+                            <a href="https://securitytrails.com/blog" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="SecurityTrails">
+                                <div class="bookmark-icon" style="background: hsl(120, 75%, 45%);">ST</div>
+                                <span class="bookmark-link">SecurityTrails</span>
+                            </a>
+                            <a href="https://hakin9.org/blog-2/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Hakin9">
+                                <div class="bookmark-icon" style="background: hsl(40, 80%, 45%);">H9</div>
+                                <span class="bookmark-link">Hakin9</span>
+                            </a>
+                            <a href="https://www.aware-online.com/en/osint-tutorials/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT Tutorials">
+                                <div class="bookmark-icon" style="background: hsl(280, 70%, 45%);">OT</div>
+                                <span class="bookmark-link">OSINT Tutorials</span>
+                            </a>
+                            <a href="https://wondersmithrae.medium.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Rae Wordsmith">
+                                <div class="bookmark-icon" style="background: hsl(0, 75%, 45%);">RW</div>
+                                <span class="bookmark-link">Rae Wordsmith</span>
+                            </a>
+                            <a href="https://www.offensiveosint.io/author/wojciech/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Wojciech - Offensive OSINT">
+                                <div class="bookmark-icon" style="background: hsl(100, 70%, 45%);">WOJ</div>
+                                <span class="bookmark-link">Wojciech - Offensive OSINT</span>
+                            </a>
+                            <a href="https://keyfindings.blog/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Key Findings">
+                                <div class="bookmark-icon" style="background: hsl(200, 75%, 45%);">KF</div>
+                                <span class="bookmark-link">Key Findings</span>
+                            </a>
+                            <a href="https://medium.com/@NullByteWht" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Null Byte – Medium">
+                                <div class="bookmark-icon" style="background: hsl(240, 70%, 45%);">NB</div>
+                                <span class="bookmark-link">Null Byte – Medium</span>
+                            </a>
+                            <a href="https://www.intelligencewithsteve.com/blog" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Intelligence with Steve">
+                                <div class="bookmark-icon" style="background: hsl(60, 75%, 45%);">IS</div>
+                                <span class="bookmark-link">Intelligence with Steve</span>
+                            </a>
+                            <a href="https://www.tracelabs.org/blog" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Trace Labs">
+                                <div class="bookmark-icon" style="background: hsl(140, 70%, 45%);">TLB</div>
+                                <span class="bookmark-link">Trace Labs</span>
+                            </a>
+                            <a href="https://blog.bushidotoken.net/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="BushidoToken cybersecurity">
+                                <div class="bookmark-icon" style="background: hsl(300, 70%, 45%);">BT</div>
+                                <span class="bookmark-link">BushidoToken cybersecurity</span>
+                            </a>
+                            <a href="http://www.theosintjournal.org/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="The Osint Journal">
+                                <div class="bookmark-icon" style="background: hsl(20, 80%, 45%);">OJ</div>
+                                <span class="bookmark-link">The Osint Journal</span>
+                            </a>
+                            <a href="https://www.skopenow.com/news" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Skopenow">
+                                <div class="bookmark-icon" style="background: hsl(160, 70%, 45%);">SK</div>
+                                <span class="bookmark-link">Skopenow</span>
+                            </a>
+                            <a href="https://www.osintme.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="osint me">
+                                <div class="bookmark-icon" style="background: hsl(100, 70%, 45%);">OM</div>
+                                <span class="bookmark-link">osint me</span>
+                            </a>
+                            <a href="https://hatless1der.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="@hatless1der | Blog">
+                                <div class="bookmark-icon" style="background: hsl(280, 70%, 45%);">H1</div>
+                                <span class="bookmark-link">@hatless1der | Blog</span>
+                            </a>
+                            <a href="https://www.offensiveosint.io/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Offensive OSINT">
+                                <div class="bookmark-icon" style="background: hsl(40, 80%, 45%);">OO</div>
+                                <span class="bookmark-link">Offensive OSINT</span>
+                            </a>
+                            <a href="https://stateofosint.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="STATE of OSINT">
+                                <div class="bookmark-icon" style="background: hsl(240, 70%, 45%);">SOO</div>
+                                <span class="bookmark-link">STATE of OSINT</span>
+                            </a>
+                            <a href="https://www.technisette.com/p/tools" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="technisette.com - technisette Resources and Information">
+                                <div class="bookmark-icon" style="background: hsl(180, 70%, 45%);">TC</div>
+                                <span class="bookmark-link">technisette.com - technisette Resources and Information</span>
+                            </a>
+                            <a href="https://ohshint.gitbook.io/oh-shint-its-a-blog/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OH SHINT! Welcome Aboard">
+                                <div class="bookmark-icon" style="background: hsl(120, 70%, 45%);">OS2</div>
+                                <span class="bookmark-link">OH SHINT! Welcome Aboard</span>
+                            </a>
+                            <a href="https://netblocks.org/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Netblocks">
+                                <div class="bookmark-icon" style="background: hsl(60, 75%, 45%);">NB2</div>
+                                <span class="bookmark-link">Netblocks</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Videos -->
+                <div class="widget" data-widget="videos">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">Videos</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="widget-search-wrapper">
+                            <input type="text" class="widget-search-input" placeholder="Filter...">
+                            <button class="search-clear-btn" style="display: none;">×</button>
+                        </div>
+                        <div class="bookmarks-list">
+                            <a href="https://www.youtube.com/c/0x4rk%C3%98/videos" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="0x4rkØ - YouTube">
+                                <div class="bookmark-icon" style="background: hsl(0, 75%, 45%);">0X</div>
+                                <span class="bookmark-link">0x4rkØ - YouTube</span>
+                            </a>
+                            <a href="https://www.youtube.com/playlist" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="10 Minute Tips - Osintcurio.us">
+                                <div class="bookmark-icon" style="background: hsl(100, 70%, 45%);">10</div>
+                                <span class="bookmark-link">10 Minute Tips - Osintcurio.us</span>
+                            </a>
+                            <a href="https://www.youtube.com/user/irongeek/search" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Adrian Crenshaw OSINT videos">
+                                <div class="bookmark-icon" style="background: hsl(200, 75%, 45%);">AC</div>
+                                <span class="bookmark-link">Adrian Crenshaw OSINT videos</span>
+                            </a>
+                            <a href="https://www.youtube.com/channel/UCBtSOceclpKcvunVNw82tFQ/videos" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="conINT - YouTube">
+                                <div class="bookmark-icon" style="background: hsl(300, 70%, 45%);">CI</div>
+                                <span class="bookmark-link">conINT - YouTube</span>
+                            </a>
+                            <a href="https://www.youtube.com/channel/UCAqnnQkeSVTC3ZJ7urNiD8Q" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Drop In And Learn - Toddington">
+                                <div class="bookmark-icon" style="background: hsl(60, 75%, 45%);">DL</div>
+                                <span class="bookmark-link">Drop In And Learn - Toddington</span>
+                            </a>
+                            <a href="https://www.youtube.com/channel/UCynWOUeHAOflEQtJnrZpkNA" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Layer 8 Conference">
+                                <div class="bookmark-icon" style="background: hsl(150, 70%, 45%);">L8</div>
+                                <span class="bookmark-link">Layer 8 Conference</span>
+                            </a>
+                            <a href="https://www.youtube.com/channel/UCgTNupxATBfWmfehv21ym-g" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Null Byte">
+                                <div class="bookmark-icon" style="background: hsl(240, 70%, 45%);">NB</div>
+                                <span class="bookmark-link">Null Byte</span>
+                            </a>
+                            <a href="https://www.youtube.com/playlist" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT At Home - Ben Strick">
+                                <div class="bookmark-icon" style="background: hsl(30, 80%, 45%);">OA</div>
+                                <span class="bookmark-link">OSINT At Home - Ben Strick</span>
+                            </a>
+                            <a href="https://www.youtube.com/channel/UCjzceWf-OT3ImIKztzGkipA/videos" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT Curious">
+                                <div class="bookmark-icon" style="background: hsl(280, 70%, 45%);">OCY</div>
+                                <span class="bookmark-link">OSINT Curious</span>
+                            </a>
+                            <a href="https://www.youtube.com/osintdojo" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT Dojo - YouTube">
+                                <div class="bookmark-icon" style="background: hsl(120, 70%, 45%);">OD</div>
+                                <span class="bookmark-link">OSINT Dojo - YouTube</span>
+                            </a>
+                            <a href="https://www.youtube.com/channel/UCdtHf4HX8lzKcxN8D4qfa4g/videos" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Penn State World Campus Tech Club">
+                                <div class="bookmark-icon" style="background: hsl(180, 70%, 45%);">PS</div>
+                                <span class="bookmark-link">Penn State World Campus Tech Club</span>
+                            </a>
+                            <a href="https://www.youtube.com/channel/UC2uPNhGken-ogEpJDi4ly6w" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="SANS Institute">
+                                <div class="bookmark-icon" style="background: hsl(20, 80%, 45%);">SA</div>
+                                <span class="bookmark-link">SANS Institute</span>
+                            </a>
+                            <a href="https://www.youtube.com/playlist" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="SCSP OSINT Tools Series - YouTube">
+                                <div class="bookmark-icon" style="background: hsl(100, 70%, 45%);">SOY</div>
+                                <span class="bookmark-link">SCSP OSINT Tools Series - YouTube</span>
+                            </a>
+                            <a href="https://www.youtube.com/channel/UCezKbcbnYtrwRXfGzgQMI3w" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Trace Labs - YouTube">
+                                <div class="bookmark-icon" style="background: hsl(260, 70%, 45%);">TL</div>
+                                <span class="bookmark-link">Trace Labs - YouTube</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Forums -->
+                <div class="widget" data-widget="forums">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">Forums</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="widget-search-wrapper">
+                            <input type="text" class="widget-search-input" placeholder="Filter...">
+                            <button class="search-clear-btn" style="display: none;">×</button>
+                        </div>
+                        <div class="bookmarks-list">
+                            <a href="https://www.reddit.com/r/OSINT/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Open Source Intelligence, r/OSINT">
+                                <div class="bookmark-icon" style="background: hsl(20, 80%, 45%);">RO</div>
+                                <span class="bookmark-link">Open Source Intelligence, r/OSINT</span>
+                            </a>
+                            <a href="https://www.reddit.com/r/rbi/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Reddit Bureau of Investigation, r/RBI">
+                                <div class="bookmark-icon" style="background: hsl(100, 70%, 45%);">RB</div>
+                                <span class="bookmark-link">Reddit Bureau of Investigation, r/RBI</span>
+                            </a>
+                            <a href="https://www.reddit.com/r/SocialEngineering/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Social Engineering, r/SocialEngineering">
+                                <div class="bookmark-icon" style="background: hsl(200, 75%, 45%);">SE</div>
+                                <span class="bookmark-link">Social Engineering, r/SocialEngineering</span>
+                            </a>
+                            <a href="https://www.reddit.com/r/cybersecurity/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Cybersecurity">
+                                <div class="bookmark-icon" style="background: hsl(300, 70%, 45%);">CY</div>
+                                <span class="bookmark-link">Cybersecurity</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMN 4 -->
+            <div class="column">
+                <!-- Privacy -->
+                <div class="widget" data-widget="privacy">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">Privacy</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="widget-search-wrapper">
+                            <input type="text" class="widget-search-input" placeholder="Filter...">
+                            <button class="search-clear-btn" style="display: none;">×</button>
+                        </div>
+                        <div class="bookmarks-list">
+                            <a href="https://inteltechniques.com/book7b.html" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Extreme Privacy by Michael Bazzell">
+                                <div class="bookmark-icon" style="background: hsl(0, 75%, 45%);">EP</div>
+                                <span class="bookmark-link">Extreme Privacy by Michael Bazzell</span>
+                            </a>
+                            <a href="http://theconversation.com/is-your-vpn-secure-109130" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Is your VPN secure?">
+                                <div class="bookmark-icon" style="background: hsl(60, 75%, 45%);">VPN</div>
+                                <span class="bookmark-link">Is your VPN secure?</span>
+                            </a>
+                            <a href="https://medium.com/@mshelton/current-digital-security-resources-5c88ba40ce5c" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Digital Security Resources">
+                                <div class="bookmark-icon" style="background: hsl(150, 70%, 45%);">DS</div>
+                                <span class="bookmark-link">Digital Security Resources</span>
+                            </a>
+                            <a href="https://medium.com/@JMartinMcFly/basic-opsec-for-the-uninitiated-77d0839f7bce" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Basic Opsec">
+                                <div class="bookmark-icon" style="background: hsl(240, 70%, 45%);">BO</div>
+                                <span class="bookmark-link">Basic Opsec</span>
+                            </a>
+                            <a href="https://medium.com/@ravielakshmanan/web-browser-uniqueness-and-fingerprinting-7eac3c381805" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Browser Uniqueness & Fingerprinting">
+                                <div class="bookmark-icon" style="background: hsl(30, 80%, 45%);">BU</div>
+                                <span class="bookmark-link">Browser Uniqueness & Fingerprinting</span>
+                            </a>
+                            <a href="https://medium.freecodecamp.org/what-you-should-know-about-web-tracking-and-how-it-affects-your-online-privacy-42935355525" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Web Tracking: What You Should Know About Your Privacy Online">
+                                <div class="bookmark-icon" style="background: hsl(120, 70%, 45%);">WT</div>
+                                <span class="bookmark-link">Web Tracking: What You Should Know About Your Privacy Online</span>
+                            </a>
+                            <a href="https://browserleaks.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="BrowserLeaks.com">
+                                <div class="bookmark-icon" style="background: hsl(270, 70%, 45%);">BL</div>
+                                <span class="bookmark-link">BrowserLeaks.com</span>
+                            </a>
+                            <a href="https://epic.org/privacy/tools.html" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Online Guide to Privacy">
+                                <div class="bookmark-icon" style="background: hsl(20, 80%, 45%);">OP</div>
+                                <span class="bookmark-link">Online Guide to Privacy</span>
+                            </a>
+                            <a href="https://nordvpn.com/what-is-a-vpn/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="What is a VPN - NORD VPN">
+                                <div class="bookmark-icon" style="background: hsl(100, 70%, 45%);">NV</div>
+                                <span class="bookmark-link">What is a VPN - NORD VPN</span>
+                            </a>
+                            <a href="https://www.cifas.org.uk/services/identity-protection" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Identity Protection - CIFAS">
+                                <div class="bookmark-icon" style="background: hsl(200, 75%, 45%);">IP</div>
+                                <span class="bookmark-link">Identity Protection - CIFAS</span>
+                            </a>
+                            <a href="http://techblogcorner.com/2017/10/27/best-chrome-extensions-for-penetration-testing/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="25 Best Chrome Extensions For Penetration Testing">
+                                <div class="bookmark-icon" style="background: hsl(300, 70%, 45%);">CE</div>
+                                <span class="bookmark-link">25 Best Chrome Extensions For Penetration Testing Can Keep You Out of Trouble</span>
+                            </a>
+                            <a href="https://www.howtogeek.com/403771/why-do-some-websites-block-vpns/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Why Do Some Websites Block VPNs?">
+                                <div class="bookmark-icon" style="background: hsl(60, 75%, 45%);">WVP</div>
+                                <span class="bookmark-link">Why Do Some Websites Block VPNs?</span>
+                            </a>
+                            <a href="https://watchyourhack.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Watch Your Hack">
+                                <div class="bookmark-icon" style="background: hsl(150, 70%, 45%);">WYH</div>
+                                <span class="bookmark-link">Watch Your Hack</span>
+                            </a>
+                            <a href="https://securityplanner.org/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Security Planner">
+                                <div class="bookmark-icon" style="background: hsl(240, 70%, 45%);">SP</div>
+                                <span class="bookmark-link">Security Planner</span>
+                            </a>
+                            <a href="https://ssd.eff.org/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Surveillance Self-Defense">
+                                <div class="bookmark-icon" style="background: hsl(30, 80%, 45%);">SSD</div>
+                                <span class="bookmark-link">Surveillance Self-Defense</span>
+                            </a>
+                            <a href="http://eff.org/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Electronic Frontier Foundation">
+                                <div class="bookmark-icon" style="background: hsl(120, 70%, 45%);">EFF</div>
+                                <span class="bookmark-link">Electronic Frontier Foundation</span>
+                            </a>
+                            <a href="https://amiunique.org/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="AmIUnique">
+                                <div class="bookmark-icon" style="background: hsl(270, 70%, 45%);">AU</div>
+                                <span class="bookmark-link">AmIUnique</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Miscellaneous Resources -->
+                <div class="widget" data-widget="miscellaneous">
+                    <div class="widget-header">
+                        <div class="widget-title-area">
+                            <span class="widget-chevron">▼</span>
+                            <h2 class="widget-title">Miscellaneous Resources</h2>
+                        </div>
+                        <div class="widget-controls">
+                            <button class="widget-menu-btn" title="Menu">⋮</button>
+                        </div>
+                    </div>
+                    <div class="widget-body">
+                        <div class="widget-search-wrapper">
+                            <input type="text" class="widget-search-input" placeholder="Filter...">
+                            <button class="search-clear-btn" style="display: none;">×</button>
+                        </div>
+                        <div class="bookmarks-list">
+                            <a href="https://www.sans.org/blog/list-of-resource-links-from-open-source-intelligence-summit-2021/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Open-Source Intelligence Summit 2021">
+                                <div class="bookmark-icon" style="background: hsl(0, 75%, 45%);">OS</div>
+                                <span class="bookmark-link">Open-Source Intelligence Summit 2021</span>
+                            </a>
+                            <a href="https://www.sans.org/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="SANS - Info Security Training">
+                                <div class="bookmark-icon" style="background: hsl(60, 75%, 45%);">SA</div>
+                                <span class="bookmark-link">SANS - Info Security Training</span>
+                            </a>
+                            <a href="https://www.sans.org/cyber-security-courses/open-source-intelligence-gathering/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="SANS OSINT Sec 487">
+                                <div class="bookmark-icon" style="background: hsl(120, 70%, 45%);">SS</div>
+                                <span class="bookmark-link">SANS OSINT Sec 487</span>
+                            </a>
+                            <a href="https://www.sans.org/blog/-must-have-free-resources-for-open-source-intelligence-osint-/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Must Have Free Resources for OSINT">
+                                <div class="bookmark-icon" style="background: hsl(180, 70%, 45%);">MH</div>
+                                <span class="bookmark-link">Must Have Free Resources for OSINT</span>
+                            </a>
+                            <a href="https://www.bellingcat.com/workshops/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Bellingcat Workshops">
+                                <div class="bookmark-icon" style="background: hsl(240, 70%, 45%);">BW</div>
+                                <span class="bookmark-link">Bellingcat Workshops</span>
+                            </a>
+                            <a href="https://www.bellingcat.com/category/resources/how-tos/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Bellingcat Guides Archives">
+                                <div class="bookmark-icon" style="background: hsl(300, 70%, 45%);">BG</div>
+                                <span class="bookmark-link">Bellingcat Guides Archives</span>
+                            </a>
+                            <a href="https://wiki.theosintion.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="The OSINTion Wiki">
+                                <div class="bookmark-icon" style="background: hsl(20, 80%, 45%);">TW</div>
+                                <span class="bookmark-link">The OSINTion Wiki</span>
+                            </a>
+                            <a href="https://dfir.blog/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Dfir.blog">
+                                <div class="bookmark-icon" style="background: hsl(80, 70%, 45%);">DB</div>
+                                <span class="bookmark-link">Dfir.blog</span>
+                            </a>
+                            <a href="https://osint.link/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Osint.link">
+                                <div class="bookmark-icon" style="background: hsl(140, 70%, 45%);">OL</div>
+                                <span class="bookmark-link">Osint.link</span>
+                            </a>
+                            <a href="https://www.osinttechniques.com/osint-tools.html" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT Tools">
+                                <div class="bookmark-icon" style="background: hsl(200, 75%, 45%);">OT</div>
+                                <span class="bookmark-link">OSINT Tools</span>
+                            </a>
+                            <a href="https://i-intelligence.eu/uploads/public-documents/OSINT_Handbook_2020.pdf" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT Handbook">
+                                <div class="bookmark-icon" style="background: hsl(260, 70%, 45%);">OH</div>
+                                <span class="bookmark-link">OSINT Handbook</span>
+                            </a>
+                            <a href="https://www.aware-online.com/en/osint-tools/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT Tools Aware">
+                                <div class="bookmark-icon" style="background: hsl(40, 80%, 45%);">OTA</div>
+                                <span class="bookmark-link">OSINT Tools</span>
+                            </a>
+                            <a href="https://www.intelligencewithsteve.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="IWS Training">
+                                <div class="bookmark-icon" style="background: hsl(100, 70%, 45%);">IWS</div>
+                                <span class="bookmark-link">IWS Training</span>
+                            </a>
+                            <a href="https://www.rattis.net/2020/03/16/building-an-osint-box-based-on-open-source-tools/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Building an OSINT box | Chris J">
+                                <div class="bookmark-icon" style="background: hsl(160, 70%, 45%);">BC</div>
+                                <span class="bookmark-link">Building an OSINT box | Chris J</span>
+                            </a>
+                            <a href="https://inteltechniques.com/training.html" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Intel Techniques Online Training">
+                                <div class="bookmark-icon" style="background: hsl(220, 75%, 45%);">IT</div>
+                                <span class="bookmark-link">Intel Techniques Online Training</span>
+                            </a>
+                            <a href="https://www.cybrary.it/course/osint-fundamentals" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Cybrary - OSINT Fundamentals">
+                                <div class="bookmark-icon" style="background: hsl(0, 75%, 45%);">COF</div>
+                                <span class="bookmark-link">Cybrary - OSINT Fundamentals</span>
+                            </a>
+                            <a href="https://i-intelligence.eu/trainings" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="i-intelligenceTraining">
+                                <div class="bookmark-icon" style="background: hsl(60, 75%, 45%);">IIT</div>
+                                <span class="bookmark-link">i-intelligenceTraining</span>
+                            </a>
+                            <a href="https://github.com/gerryguy311/CyberProfDevelopmentCovidResources/blob/master/README.md" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="gerryguy311 List Conf/Training/Webinars">
+                                <div class="bookmark-icon" style="background: hsl(120, 70%, 45%);">GC</div>
+                                <span class="bookmark-link">gerryguy311 List Conf/Training/Webinars</span>
+                            </a>
+                            <a href="https://hakin9.org/online-courses-2/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Hakin9 Online Courses">
+                                <div class="bookmark-icon" style="background: hsl(180, 70%, 45%);">HOC</div>
+                                <span class="bookmark-link">Hakin9 Online Courses</span>
+                            </a>
+                            <a href="https://journalismcourses.org/course/digital-investigations-for-journalists_self/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Knight Center: Digital investigations for journalists">
+                                <div class="bookmark-icon" style="background: hsl(240, 70%, 45%);">KC</div>
+                                <span class="bookmark-link">Knight Center: Digital investigations for journalists</span>
+                            </a>
+                            <a href="https://gijn.org/fact-checking-verification/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Fact-Checking & Verification">
+                                <div class="bookmark-icon" style="background: hsl(300, 70%, 45%);">FV</div>
+                                <span class="bookmark-link">Fact-Checking & Verification</span>
+                            </a>
+                            <a href="https://www.tracelabs.org/trace-labs-osint-vm/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Trace Labs OSINT VM Install/Guide">
+                                <div class="bookmark-icon" style="background: hsl(20, 80%, 45%);">TLO</div>
+                                <span class="bookmark-link">Trace Labs OSINT VM Install/Guide</span>
+                            </a>
+                            <a href="https://www.toddington.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Toddington">
+                                <div class="bookmark-icon" style="background: hsl(80, 70%, 45%);">TD</div>
+                                <span class="bookmark-link">Toddington</span>
+                            </a>
+                            <a href="https://www.hackers-arise.com/online-courses-1" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Online Courses | hackers-arise">
+                                <div class="bookmark-icon" style="background: hsl(140, 70%, 45%);">OC</div>
+                                <span class="bookmark-link">Online Courses | hackers-arise</span>
+                            </a>
+                            <a href="https://academy.osintcombine.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="OSINT Combine Training Courses">
+                                <div class="bookmark-icon" style="background: hsl(200, 75%, 45%);">OCC</div>
+                                <span class="bookmark-link">OSINT Combine Training Courses</span>
+                            </a>
+                            <a href="https://academy.plessas.net/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Plessas Experts Network">
+                                <div class="bookmark-icon" style="background: hsl(260, 70%, 45%);">PE</div>
+                                <span class="bookmark-link">Plessas Experts Network</span>
+                            </a>
+                            <a href="https://freetraining.dfirdiva.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Free DFIR Related Training">
+                                <div class="bookmark-icon" style="background: hsl(40, 80%, 45%);">FD</div>
+                                <span class="bookmark-link">Free DFIR Related Training</span>
+                            </a>
+                            <a href="https://register.automatingosint.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="AutomatingOSINT Training">
+                                <div class="bookmark-icon" style="background: hsl(100, 70%, 45%);">AO</div>
+                                <span class="bookmark-link">AutomatingOSINT Training</span>
+                            </a>
+                            <a href="https://academy.tcm-sec.com/p/osint-fundamentals" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="TCM Security, Inc. OSINT Fundamentals">
+                                <div class="bookmark-icon" style="background: hsl(160, 70%, 45%);">TCM</div>
+                                <span class="bookmark-link">TCM Security, Inc. OSINT Fundamentals</span>
+                            </a>
+                            <a href="http://codeacademy.com/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="CodeAcademy">
+                                <div class="bookmark-icon" style="background: hsl(220, 75%, 45%);">CA</div>
+                                <span class="bookmark-link">CodeAcademy</span>
+                            </a>
+                            <a href="http://coursera.org/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Coursera">
+                                <div class="bookmark-icon" style="background: hsl(0, 75%, 45%);">CR</div>
+                                <span class="bookmark-link">Coursera</span>
+                            </a>
+                            <a href="https://hellowebbooks.com/news/command-line-zine-launch/" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="Learn the command line">
+                                <div class="bookmark-icon" style="background: hsl(60, 75%, 45%);">LC</div>
+                                <span class="bookmark-link">Learn the command line</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GOOGLE SEARCH =====
+        const googleSearchInput = document.getElementById('googleSearch');
+        if (googleSearchInput) {
+            googleSearchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const query = googleSearchInput.value.trim();
+                    if (query) {
+                        window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+                        googleSearchInput.value = '';
+                    }
+                }
+            });
+        }
+
+        // ===== BOOKMARK FILTERING =====
+        const bookmarkSearchInput = document.getElementById('bookmarkSearch');
+        if (bookmarkSearchInput) {
+            bookmarkSearchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase().trim();
+                const bookmarks = document.querySelectorAll('.bookmark');
+
+                bookmarks.forEach((bookmark) => {
+                    const name = bookmark.getAttribute('data-name') || '';
+                    const text = bookmark.textContent.toLowerCase();
+                    const matches = name.toLowerCase().includes(searchTerm) || text.includes(searchTerm);
+                    bookmark.style.display = matches ? '' : 'none';
+                });
+            });
+        }
+
+        // ===== WIDGET SEARCH/FILTER =====
+        document.querySelectorAll('.widget').forEach((widget) => {
+            const searchInput = widget.querySelector('.widget-search-input');
+            const clearBtn = widget.querySelector('.search-clear-btn');
+            const bookmarks = widget.querySelectorAll('.bookmark');
+
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const searchTerm = e.target.value.toLowerCase().trim();
+                    clearBtn.style.display = searchTerm ? 'block' : 'none';
+
+                    bookmarks.forEach((bookmark) => {
+                        const name = bookmark.getAttribute('data-name') || '';
+                        const text = bookmark.textContent.toLowerCase();
+                        const matches = name.toLowerCase().includes(searchTerm) || text.includes(searchTerm);
+                        bookmark.style.display = matches ? '' : 'none';
+                    });
+                });
+
+                if (clearBtn) {
+                    clearBtn.addEventListener('click', () => {
+                        searchInput.value = '';
+                        clearBtn.style.display = 'none';
+                        bookmarks.forEach((bookmark) => {
+                            bookmark.style.display = '';
+                        });
+                        searchInput.focus();
+                    });
+                }
+            }
+        });
+
+        // (Collapse/expand and menu listeners are handled by attachWidgetListeners below)
+
+        // ===== BOOKMARK CONTEXT MENU =====
+        document.querySelectorAll('.bookmark').forEach((bookmark) => {
+            bookmark.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+
+                // Close existing menu
+                const existing = document.querySelector('.bookmark-context-menu.active');
+                if (existing) existing.classList.remove('active');
+
+                let menu = document.querySelector('.bookmark-context-menu');
+                if (!menu) {
+                    menu = document.createElement('div');
+                    menu.className = 'bookmark-context-menu';
+                    menu.innerHTML = `
+                        <button class="context-menu-item">Open in new tab</button>
+                        <button class="context-menu-item">Edit bookmark</button>
+                        <button class="context-menu-item">Change icon</button>
+                        <button class="context-menu-item">Copy link to clipboard</button>
+                        <button class="context-menu-item">Duplicate bookmark</button>
+                        <button class="context-menu-item">Move bookmark</button>
+                        <button class="context-menu-item">Delete</button>
+                    `;
+                    document.body.appendChild(menu);
+                }
+
+                menu.style.left = e.pageX + 'px';
+                menu.style.top = e.pageY + 'px';
+                menu.classList.add('active');
+
+                // Handle context menu items
+                const items = menu.querySelectorAll('.context-menu-item');
+                items[0].onclick = () => {
+                    window.open(bookmark.href, '_blank');
+                    menu.classList.remove('active');
+                };
+                items[3].onclick = () => {
+                    navigator.clipboard.writeText(bookmark.href);
+                    menu.classList.remove('active');
+                };
+            });
+        });
+
+        document.addEventListener('click', () => {
+            const menu = document.querySelector('.bookmark-context-menu');
+            if (menu) menu.classList.remove('active');
+        });
+
+        // ===== NAV TABS =====
+        document.querySelectorAll('.nav-tab').forEach((tab) => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach((t) => {
+                    t.classList.remove('active');
+                });
+                tab.classList.add('active');
+            });
+        });
+
+        // ===== MAKE ALL WIDGETS DRAGGABLE =====
+        document.querySelectorAll('.widget').forEach(w => {
+            w.setAttribute('draggable', 'true');
+        });
+
+        // ===== DRAG AND DROP =====
+        let draggedWidget = null;
+
+        document.addEventListener('dragstart', (e) => {
+            const widget = e.target.closest('.widget');
+            if (!widget) return;
+            draggedWidget = widget;
+            widget.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            setTimeout(() => widget.style.opacity = '0.4', 0);
+        });
+
+        document.addEventListener('dragend', (e) => {
+            if (draggedWidget) {
+                draggedWidget.classList.remove('dragging');
+                draggedWidget.style.opacity = '';
+            }
+            document.querySelectorAll('.drag-over, .drag-over-column').forEach(el => {
+                el.classList.remove('drag-over', 'drag-over-column');
+            });
+            draggedWidget = null;
+            saveLayout();
+        });
+
+        document.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+
+            const target = e.target.closest('.widget');
+            const column = e.target.closest('.column');
+
+            document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+            document.querySelectorAll('.drag-over-column').forEach(el => el.classList.remove('drag-over-column'));
+
+            if (target && target !== draggedWidget) {
+                target.classList.add('drag-over');
+            } else if (column && !target) {
+                column.classList.add('drag-over-column');
+            }
+        });
+
+        document.addEventListener('drop', (e) => {
+            e.preventDefault();
+            if (!draggedWidget) return;
+
+            const targetWidget = e.target.closest('.widget');
+            const targetColumn = e.target.closest('.column');
+
+            if (targetWidget && targetWidget !== draggedWidget) {
+                const rect = targetWidget.getBoundingClientRect();
+                const midY = rect.top + rect.height / 2;
+                if (e.clientY < midY) {
+                    targetWidget.parentNode.insertBefore(draggedWidget, targetWidget);
+                } else {
+                    targetWidget.parentNode.insertBefore(draggedWidget, targetWidget.nextSibling);
+                }
+            } else if (targetColumn && !targetWidget) {
+                targetColumn.appendChild(draggedWidget);
+            }
+
+            document.querySelectorAll('.drag-over, .drag-over-column').forEach(el => {
+                el.classList.remove('drag-over', 'drag-over-column');
+            });
+        });
+
+        // ===== SAVE/RESTORE LAYOUT =====
+        function getWidgetId(widget) {
+            return widget.querySelector('.widget-title')?.textContent?.trim() || '';
+        }
+
+        function saveLayout() {
+            const layout = [];
+            document.querySelectorAll('.column').forEach((col, colIndex) => {
+                const widgets = [];
+                col.querySelectorAll('.widget').forEach(w => {
+                    widgets.push({
+                        id: getWidgetId(w),
+                        collapsed: w.classList.contains('collapsed')
+                    });
+                });
+                layout.push(widgets);
+            });
+            try {
+                localStorage.setItem('startme-layout', JSON.stringify(layout));
+            } catch(e) { /* localStorage not available */ }
+        }
+
+        function restoreLayout() {
+            let layout;
+            try {
+                layout = JSON.parse(localStorage.getItem('startme-layout'));
+            } catch(e) { return; }
+            if (!layout || !Array.isArray(layout)) return;
+
+            const columns = document.querySelectorAll('.column');
+            const allWidgets = {};
+            document.querySelectorAll('.widget').forEach(w => {
+                allWidgets[getWidgetId(w)] = w;
+            });
+
+            layout.forEach((colWidgets, colIndex) => {
+                if (!columns[colIndex]) return;
+                colWidgets.forEach(item => {
+                    const widget = allWidgets[item.id];
+                    if (widget) {
+                        columns[colIndex].appendChild(widget);
+                        if (item.collapsed) widget.classList.add('collapsed');
+                        else widget.classList.remove('collapsed');
+                    }
+                });
+            });
+        }
+
+        restoreLayout();
+
+        // ===== EXPORT WIDGET =====
+        function exportWidget(widget) {
+            const title = getWidgetId(widget);
+            const bookmarks = [];
+            widget.querySelectorAll('.bookmark').forEach(b => {
+                bookmarks.push({
+                    title: b.querySelector('.bookmark-link')?.textContent?.trim() || '',
+                    url: b.href || '',
+                    iconColor: b.querySelector('.bookmark-icon')?.style?.background || ''
+                });
+            });
+            const data = { name: title, bookmarks, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ===== IMPORT WIDGET =====
+        function importWidget(column) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (!data.name || !data.bookmarks) {
+                            alert('Invalid widget file format.');
+                            return;
+                        }
+                        createWidgetFromData(data, column);
+                        saveLayout();
+                    } catch(err) {
+                        alert('Failed to parse widget file.');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function createWidgetFromData(data, column) {
+            const widget = document.createElement('div');
+            widget.className = 'widget';
+            widget.setAttribute('draggable', 'true');
+
+            let bookmarksHtml = '';
+            data.bookmarks.forEach(b => {
+                const initials = b.title.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+                const color = b.iconColor || `hsl(${Math.random()*360}, 70%, 45%)`;
+                bookmarksHtml += `
+                    <a href="${b.url}" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="${b.title}">
+                        <div class="bookmark-icon" style="background: ${color};">${initials}</div>
+                        <span class="bookmark-link">${b.title}</span>
+                    </a>`;
+            });
+
+            widget.innerHTML = `
+                <div class="widget-header">
+                    <div class="widget-title-area">
+                        <span class="widget-chevron">▼</span>
+                        <h2 class="widget-title">${data.name}</h2>
+                    </div>
+                    <div class="widget-controls">
+                        <button class="widget-menu-btn" title="Menu">⋮</button>
+                    </div>
+                </div>
+                <div class="widget-body">
+                    <div class="widget-search-wrapper">
+                        <input type="text" class="widget-search-input" placeholder="Filter...">
+                        <button class="search-clear-btn" style="display: none;">×</button>
+                    </div>
+                    <div class="bookmarks-list">${bookmarksHtml}</div>
+                </div>`;
+
+            const importBtn = column.querySelector('.column-import-btn');
+            if (importBtn) {
+                column.insertBefore(widget, importBtn);
+            } else {
+                column.appendChild(widget);
+            }
+
+            attachWidgetListeners(widget);
+        }
+
+        function attachWidgetListeners(widget) {
+            // Collapse/expand
+            const titleArea = widget.querySelector('.widget-title-area');
+            if (titleArea) {
+                titleArea.addEventListener('click', () => {
+                    widget.classList.toggle('collapsed');
+                    saveLayout();
+                });
+            }
+
+            // Menu button
+            const menuBtn = widget.querySelector('.widget-menu-btn');
+            if (menuBtn) {
+                menuBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    // Close all other open menus first
+                    document.querySelectorAll('.widget-menu.active').forEach(m => {
+                        if (m.closest('.widget') !== widget) m.classList.remove('active');
+                    });
+                    const menu = widget.querySelector('.widget-menu') || document.createElement('div');
+                    if (!widget.querySelector('.widget-menu')) {
+                        menu.className = 'widget-menu';
+                        const isTextWidget = widget.querySelector('.text-widget-body');
+
+                        if (isTextWidget) {
+                            menu.innerHTML = `
+                                <button class="widget-menu-item">Share widget</button>
+                                <button class="widget-menu-item">Background</button>
+                                <button class="widget-menu-item">Delete widget</button>
+                            `;
+                        } else {
+                            menu.innerHTML = `
+                                <button class="widget-menu-item">Open all links in tabs</button>
+                                <button class="widget-menu-item submenu-toggle">Sort bookmarks</button>
+                                <button class="widget-menu-item">Export widget</button>
+                                <button class="widget-menu-item">Display settings</button>
+                                <button class="widget-menu-item">Background</button>
+                                <button class="widget-menu-item">Delete widget</button>
+                            `;
+                        }
+
+                        widget.appendChild(menu);
+
+                        // Attach menu item listeners
+                        const items = menu.querySelectorAll('.widget-menu-item');
+                        items.forEach((item) => {
+                            item.addEventListener('click', (e) => {
+                                const text = item.textContent.trim();
+                                if (text === 'Open all links in tabs') {
+                                    widget.querySelectorAll('.bookmark').forEach(b => {
+                                        window.open(b.href, '_blank');
+                                    });
+                                    menu.classList.remove('active');
+                                } else if (text === 'Export widget') {
+                                    exportWidget(widget);
+                                    menu.classList.remove('active');
+                                } else if (text === 'Delete widget') {
+                                    if (confirm('Delete this widget?')) {
+                                        widget.remove();
+                                        saveLayout();
+                                    }
+                                    menu.classList.remove('active');
+                                } else if (text === 'Sort bookmarks') {
+                                    const bookmarks = Array.from(widget.querySelectorAll('.bookmark'));
+                                    bookmarks.sort((a, b) => {
+                                        const aText = a.querySelector('.bookmark-link').textContent.trim();
+                                        const bText = b.querySelector('.bookmark-link').textContent.trim();
+                                        return aText.localeCompare(bText);
+                                    });
+                                    const list = widget.querySelector('.bookmarks-list');
+                                    bookmarks.forEach(b => list.appendChild(b));
+                                    menu.classList.remove('active');
+                                }
+                            });
+                        });
+                    }
+                    menu.classList.toggle('active');
+                });
+            }
+
+            // Search filter
+            const searchInput = widget.querySelector('.widget-search-input');
+            const searchClearBtn = widget.querySelector('.search-clear-btn');
+            if (searchInput) {
+                searchInput.addEventListener('input', () => {
+                    const query = searchInput.value.toLowerCase();
+                    const bookmarks = widget.querySelectorAll('.bookmark');
+                    bookmarks.forEach(b => {
+                        const text = b.textContent.toLowerCase();
+                        b.style.display = text.includes(query) ? '' : 'none';
+                    });
+                    searchClearBtn.style.display = query ? 'block' : 'none';
+                });
+            }
+            if (searchClearBtn) {
+                searchClearBtn.addEventListener('click', () => {
+                    searchInput.value = '';
+                    searchInput.dispatchEvent(new Event('input'));
+                });
+            }
+
+            // Bookmarks context menu
+            widget.querySelectorAll('.bookmark').forEach((bookmark) => {
+                bookmark.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    const existing = document.querySelector('.bookmark-context-menu.active');
+                    if (existing) existing.classList.remove('active');
+
+                    let menu = document.querySelector('.bookmark-context-menu');
+                    if (!menu) {
+                        menu = document.createElement('div');
+                        menu.className = 'bookmark-context-menu';
+                        menu.innerHTML = `
+                            <button class="context-menu-item">Open in new tab</button>
+                            <button class="context-menu-item">Edit bookmark</button>
+                            <button class="context-menu-item">Change icon</button>
+                            <button class="context-menu-item">Copy link to clipboard</button>
+                            <button class="context-menu-item">Duplicate bookmark</button>
+                            <button class="context-menu-item">Move bookmark</button>
+                            <button class="context-menu-item">Delete</button>
+                        `;
+                        document.body.appendChild(menu);
+                    }
+
+                    menu.style.left = e.pageX + 'px';
+                    menu.style.top = e.pageY + 'px';
+                    menu.classList.add('active');
+
+                    const items = menu.querySelectorAll('.context-menu-item');
+                    items[0].onclick = () => {
+                        window.open(bookmark.href, '_blank');
+                        menu.classList.remove('active');
+                    };
+                    items[3].onclick = () => {
+                        navigator.clipboard.writeText(bookmark.href);
+                        menu.classList.remove('active');
+                    };
+                });
+            });
+        }
+
+        // ===== ADD IMPORT BUTTONS TO COLUMNS =====
+        document.querySelectorAll('.column').forEach(col => {
+            const btn = document.createElement('div');
+            btn.className = 'column-import-btn';
+            btn.innerHTML = '+ Import Widget';
+            btn.addEventListener('click', () => importWidget(col));
+            col.appendChild(btn);
+        });
+
+        // Re-attach listeners to existing widgets
+        document.querySelectorAll('.widget').forEach(widget => {
+            attachWidgetListeners(widget);
+        });
+
+        // Close menus when clicking outside
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.widget-menu.active').forEach((m) => {
+                m.classList.remove('active');
+            });
+        });
+
+        // ===== THEME ENGINE =====
+        const themes = {
+            'cyberpunk': {
+                '--bg-dark': '#0a0a0f',
+                '--bg-dark-secondary': '#12121a',
+                '--bg-overlay': 'rgba(10, 10, 15, 0.8)',
+                '--bg-card': '#1a1a25',
+                '--bg-search': '#232328',
+                '--bg-tab-inactive': 'rgba(255, 255, 255, 0.05)',
+                '--bg-tab-active': 'rgba(0, 255, 213, 0.12)',
+                '--text-primary': '#ffffff',
+                '--text-active-tab': '#00ffd5',
+                '--text-muted': 'rgba(255, 255, 255, 0.7)',
+                '--accent-cyan': '#00ffd5',
+                '--accent-warm': '#ffaa00',
+                '--accent-r': '0',
+                '--accent-g': '255',
+                '--accent-b': '213',
+                '--accent-warm-r': '255',
+                '--accent-warm-g': '170',
+                '--accent-warm-b': '0',
+                '--card-shadow': 'rgba(0, 255, 213, 0.05) 0 0 20px',
+                '--card-shadow-hover': 'rgba(0, 255, 213, 0.15) 0 0 30px',
+                '--card-radius': '6px',
+                '--font-display': "'Share Tech Mono', monospace",
+                '--font-body': "'IBM Plex Sans', system-ui, -apple-system, sans-serif",
+            },
+            'classic-dark': {
+                '--bg-dark': 'rgb(18, 18, 18)',
+                '--bg-dark-secondary': 'rgb(22, 22, 22)',
+                '--bg-overlay': 'rgba(18, 18, 18, 0.8)',
+                '--bg-card': 'rgb(28, 28, 28)',
+                '--bg-search': 'rgb(42, 42, 42)',
+                '--bg-tab-inactive': 'rgba(0, 0, 0, 0.1)',
+                '--bg-tab-active': 'rgb(255, 255, 255)',
+                '--text-primary': 'rgb(255, 255, 255)',
+                '--text-active-tab': 'rgb(25, 66, 84)',
+                '--text-muted': 'rgba(255, 255, 255, 0.87)',
+                '--accent-cyan': '#4fc3f7',
+                '--accent-warm': '#ff9800',
+                '--accent-r': '79',
+                '--accent-g': '195',
+                '--accent-b': '247',
+                '--accent-warm-r': '255',
+                '--accent-warm-g': '152',
+                '--accent-warm-b': '0',
+                '--card-shadow': 'rgba(51, 51, 51, 0.1) 2px 2px 4px 0px',
+                '--card-shadow-hover': 'rgba(51, 51, 51, 0.2) 2px 2px 8px 0px',
+                '--card-radius': '4px',
+                '--font-display': "'Segoe UI', system-ui, sans-serif",
+                '--font-body': "'Segoe UI', system-ui, -apple-system, sans-serif",
+            },
+            'hacker-green': {
+                '--bg-dark': '#0a0f0a',
+                '--bg-dark-secondary': '#0d140d',
+                '--bg-overlay': 'rgba(10, 15, 10, 0.85)',
+                '--bg-card': '#141f14',
+                '--bg-search': '#1a2a1a',
+                '--bg-tab-inactive': 'rgba(0, 255, 0, 0.05)',
+                '--bg-tab-active': 'rgba(0, 255, 65, 0.15)',
+                '--text-primary': '#00ff41',
+                '--text-active-tab': '#00ff41',
+                '--text-muted': 'rgba(0, 255, 65, 0.7)',
+                '--accent-cyan': '#00ff41',
+                '--accent-warm': '#39ff14',
+                '--accent-r': '0',
+                '--accent-g': '255',
+                '--accent-b': '65',
+                '--accent-warm-r': '57',
+                '--accent-warm-g': '255',
+                '--accent-warm-b': '20',
+                '--card-shadow': 'rgba(0, 255, 65, 0.05) 0 0 15px',
+                '--card-shadow-hover': 'rgba(0, 255, 65, 0.12) 0 0 25px',
+                '--card-radius': '2px',
+                '--font-display': "'Share Tech Mono', 'Courier New', monospace",
+                '--font-body': "'Share Tech Mono', 'Courier New', monospace",
+            },
+            'amber-terminal': {
+                '--bg-dark': '#0f0a00',
+                '--bg-dark-secondary': '#1a1200',
+                '--bg-overlay': 'rgba(15, 10, 0, 0.85)',
+                '--bg-card': '#1f1800',
+                '--bg-search': '#2a2000',
+                '--bg-tab-inactive': 'rgba(255, 170, 0, 0.05)',
+                '--bg-tab-active': 'rgba(255, 170, 0, 0.15)',
+                '--text-primary': '#ffaa00',
+                '--text-active-tab': '#ffaa00',
+                '--text-muted': 'rgba(255, 170, 0, 0.7)',
+                '--accent-cyan': '#ffaa00',
+                '--accent-warm': '#ff6600',
+                '--accent-r': '255',
+                '--accent-g': '170',
+                '--accent-b': '0',
+                '--accent-warm-r': '255',
+                '--accent-warm-g': '102',
+                '--accent-warm-b': '0',
+                '--card-shadow': 'rgba(255, 170, 0, 0.05) 0 0 15px',
+                '--card-shadow-hover': 'rgba(255, 170, 0, 0.12) 0 0 25px',
+                '--card-radius': '2px',
+                '--font-display': "'Share Tech Mono', 'Courier New', monospace",
+                '--font-body': "'Share Tech Mono', 'Courier New', monospace",
+            },
+            'midnight-blue': {
+                '--bg-dark': '#0a0e1a',
+                '--bg-dark-secondary': '#101830',
+                '--bg-overlay': 'rgba(10, 14, 26, 0.8)',
+                '--bg-card': '#151d35',
+                '--bg-search': '#1c2545',
+                '--bg-tab-inactive': 'rgba(100, 180, 255, 0.05)',
+                '--bg-tab-active': 'rgba(100, 180, 255, 0.15)',
+                '--text-primary': '#e0e8ff',
+                '--text-active-tab': '#64b4ff',
+                '--text-muted': 'rgba(224, 232, 255, 0.7)',
+                '--accent-cyan': '#64b4ff',
+                '--accent-warm': '#ff8a65',
+                '--accent-r': '100',
+                '--accent-g': '180',
+                '--accent-b': '255',
+                '--accent-warm-r': '255',
+                '--accent-warm-g': '138',
+                '--accent-warm-b': '101',
+                '--card-shadow': 'rgba(100, 180, 255, 0.05) 0 0 20px',
+                '--card-shadow-hover': 'rgba(100, 180, 255, 0.12) 0 0 30px',
+                '--card-radius': '8px',
+                '--font-display': "'IBM Plex Sans', system-ui, sans-serif",
+                '--font-body': "'IBM Plex Sans', system-ui, -apple-system, sans-serif",
+            },
+            'arctic': {
+                '--bg-dark': '#f0f2f5',
+                '--bg-dark-secondary': '#e4e8ec',
+                '--bg-overlay': 'rgba(240, 242, 245, 0.9)',
+                '--bg-card': '#ffffff',
+                '--bg-search': '#e8eaed',
+                '--bg-tab-inactive': 'rgba(0, 0, 0, 0.04)',
+                '--bg-tab-active': 'rgba(37, 99, 235, 0.1)',
+                '--text-primary': '#1a1a2e',
+                '--text-active-tab': '#2563eb',
+                '--text-muted': 'rgba(26, 26, 46, 0.7)',
+                '--accent-cyan': '#2563eb',
+                '--accent-warm': '#f59e0b',
+                '--accent-r': '37',
+                '--accent-g': '99',
+                '--accent-b': '235',
+                '--accent-warm-r': '245',
+                '--accent-warm-g': '158',
+                '--accent-warm-b': '11',
+                '--card-shadow': 'rgba(0, 0, 0, 0.08) 0 2px 8px',
+                '--card-shadow-hover': 'rgba(37, 99, 235, 0.12) 0 4px 16px',
+                '--card-radius': '10px',
+                '--font-display': "'IBM Plex Sans', system-ui, sans-serif",
+                '--font-body': "'IBM Plex Sans', system-ui, -apple-system, sans-serif",
+            },
+            'hotdog-stand': {
+                '--bg-dark': '#ffff00',
+                '--bg-dark-secondary': '#ffff00',
+                '--bg-overlay': 'rgba(255, 255, 0, 0.95)',
+                '--bg-card': '#ff0000',
+                '--bg-search': '#ff0000',
+                '--bg-tab-inactive': 'rgba(255, 0, 0, 0.2)',
+                '--bg-tab-active': '#ff0000',
+                '--text-primary': '#ffffff',
+                '--text-active-tab': '#ffff00',
+                '--text-muted': 'rgba(255, 255, 255, 0.9)',
+                '--accent-cyan': '#ff0000',
+                '--accent-warm': '#ff0000',
+                '--accent-r': '255',
+                '--accent-g': '0',
+                '--accent-b': '0',
+                '--accent-warm-r': '255',
+                '--accent-warm-g': '0',
+                '--accent-warm-b': '0',
+                '--card-shadow': 'rgba(0, 0, 0, 0.4) 2px 2px 0px',
+                '--card-shadow-hover': 'rgba(255, 0, 0, 0.4) 3px 3px 0px',
+                '--card-radius': '0px',
+                '--font-display': "'Segoe UI', 'MS Sans Serif', system-ui, sans-serif",
+                '--font-body': "'Segoe UI', 'MS Sans Serif', system-ui, sans-serif",
+            }
+        };
+
+        function applyTheme(themeName) {
+            const theme = themes[themeName];
+            if (!theme) return;
+            const root = document.documentElement;
+            Object.entries(theme).forEach(([prop, value]) => {
+                root.style.setProperty(prop, value);
+            });
+            try {
+                localStorage.setItem('startme-theme', themeName);
+            } catch(e) {}
+            // Update the dropdown to reflect current theme
+            const picker = document.getElementById('themePicker');
+            if (picker) picker.value = themeName;
+        }
+
+        // Theme picker event listener
+        document.getElementById('themePicker').addEventListener('change', (e) => {
+            applyTheme(e.target.value);
+        });
+
+        // Restore saved theme on load
+        (function() {
+            let saved;
+            try { saved = localStorage.getItem('startme-theme'); } catch(e) {}
+            if (saved && themes[saved]) {
+                applyTheme(saved);
+            }
+        })();
+    </script>
+</body>
+</html>
