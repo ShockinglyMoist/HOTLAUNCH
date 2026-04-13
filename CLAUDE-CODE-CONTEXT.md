@@ -1,0 +1,94 @@
+# HOTLAUNCH — Project Context for Claude Code
+
+## What is this?
+
+HOTLAUNCH is a single-file (index.html) bookmark dashboard — a customizable start page where users organize links into widget columns for their daily workflow. Think start.me but fully self-contained, offline-capable, and deployable on air-gapped networks (including Top Secret military/gov networks with zero internet access).
+
+**Repo:** https://github.com/ShockinglyMoist/HOTLAUNCH
+
+The internal coverterm is HOLA (HO from Hot + LA from Launch).
+
+## Architecture
+
+Everything lives in one file: `index.html`. All CSS and JS are inline. No build step, no dependencies, no package.json, no frameworks. It runs by opening the HTML file in a browser.
+
+### CSS (top of file)
+- Google Fonts import (Share Tech Mono + IBM Plex Sans) with system font fallbacks for offline use
+- CSS custom properties in `:root` control the entire visual theme — colors, fonts, radii, shadows
+- Accent colors use RGB component variables (`--accent-r`, `--accent-g`, `--accent-b`) so rgba() values can reference them dynamically
+- Responsive grid: 4 columns > 1200px, 2 columns > 768px, 1 column below
+- Widget fade-in animation with staggered delays on page load
+
+### HTML (middle of file)
+- Sticky header with avatar, title, search input, theme picker dropdown, and nav tabs
+- Central search bar (Google search integration)
+- 4-column CSS Grid layout, each column contains widgets
+- 14 widgets with ~142 bookmarks (currently OSINT-themed placeholder content — users replace these with their own links)
+- Each widget has: collapsible header with chevron, three-dot menu button, filter search input, bookmarks list
+- "+ Import Widget" button at the bottom of each column
+
+### JavaScript (bottom of file)
+Key systems:
+- **Widget search/filter** — per-widget input filters bookmarks by text match
+- **Collapse/expand** — click title area to toggle, saves state
+- **Widget menus** — dynamically created on first click, includes: Open all links, Sort bookmarks, Export widget, Display settings, Background, Delete widget
+- **Bookmark context menus** — right-click any bookmark for options (open, edit, copy link, duplicate, move, delete)
+- **Drag and drop** — HTML5 drag API, widgets can be reordered within and across columns
+- **Layout persistence** — `saveLayout()` / `restoreLayout()` serialize widget order and collapse state to localStorage key `'startme-layout'`
+- **Theme engine** — `applyTheme(name)` sets CSS custom properties on `:root`, persists to localStorage key `'startme-theme'`
+- **Widget export** — `exportWidget(widget)` serializes bookmarks to JSON, triggers file download
+- **Widget import** — `importWidget(column)` opens file picker for .json, builds new widget via `createWidgetFromData()`
+- **`attachWidgetListeners(widget)`** — reusable function that wires up all event listeners for a widget (collapse, menu, search, context menu). Used for both initial widgets and dynamically imported ones.
+
+### Theme System
+7 themes defined in a `themes` JS object, each is a complete set of CSS variable overrides:
+- **Cyberpunk** (default) — dark base #0a0a0f, neon cyan #00ffd5 accents, Share Tech Mono headers
+- **Classic Dark** — original start.me look, neutral grays, Segoe UI
+- **Matrix** — black/green terminal, full monospace
+- **Amber Terminal** — warm amber monochrome, retro CRT
+- **Midnight** — deep navy, soft blue accents, rounded cards
+- **Arctic** — light theme, white cards, blue accents
+- **Hot Dog Stand** — Windows 3.1 tribute, yellow background, red cards, white text, 0px border-radius
+
+Adding a theme = add an entry to the `themes` object + add an `<option>` to the `#themePicker` select element.
+
+## Design Philosophy
+
+The frontend-design skill was applied to this project. The aesthetic direction is cyberpunk terminal for the default theme, but the theme system means users can switch to whatever suits them. Key principles followed:
+- Distinctive typography (not generic system fonts)
+- Cohesive color systems via CSS variables
+- Atmospheric backgrounds (scanline texture, radial gradient overlays)
+- Intentional motion (staggered widget fade-in, hover glow effects)
+- Every visual property is theme-aware via CSS custom properties
+
+## Key Constraints
+
+1. **Must remain a single file** — no splitting CSS/JS into separate files
+2. **Must work fully offline** — no CDN dependencies, no API calls, no cloud anything
+3. **Air-gapped network deployment** — all sharing is via JSON file export/import, never cloud
+4. **Font fallbacks required** — Google Fonts are nice-to-have but system fonts must work when offline
+5. **localStorage for persistence** — wrapped in try/catch for environments where it's unavailable
+6. **The current OSINT bookmarks are placeholders** — users will replace all links with their own. The tool is field-agnostic.
+
+## What's Been Done
+
+- Full replica of start.me layout and functionality
+- All 142 original bookmarks preserved with real URLs
+- Drag-and-drop widget reordering with layout persistence
+- Offline widget sharing (JSON export/import)
+- 7-theme system with localStorage persistence
+- Responsive 4/2/1 column grid
+- Widget menus, bookmark context menus, per-widget search
+- Staggered fade-in animation
+- Container max-width increased to 1800px for ultrawide monitors
+
+## What's Next (potential roadmap)
+
+- Add/edit bookmarks directly in the UI (currently requires editing HTML)
+- Add/create new widgets from the UI
+- Custom theme creator (color picker UI instead of editing JS)
+- Additional nav tab pages (currently tabs exist but don't filter content)
+- Bookmark drag-and-drop between widgets (currently only widgets drag, not individual bookmarks)
+- Favicon fetching (when online) instead of letter-based icon placeholders
+- Print/export entire dashboard as a backup
+- Multiple dashboard profiles/pages
