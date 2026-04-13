@@ -1,0 +1,35 @@
+HOTLAUNCH – Overnight Autonomous Work Session
+Start by thoroughly reading the entire codebase and the GitHub issues page to orient yourself on the current state and any previously discussed improvements. Do not begin modifying code until you have a clear picture of what exists.
+Before making any changes, create a timestamped backup of index.html (e.g., index.backup.YYYYMMDD-HHMMSS.html) so there's always a known-good fallback.
+
+Core fixes (non-negotiable):
+
+Widget menu options are currently non-functional — audit every menu option in the widget context menus and make them work. If any option's intent is ambiguous, make a reasonable implementation decision and log it as a GitHub issue tagged needs-review.
+Per-widget background/color customization — each widget should support an individually assignable background color or image. This is central to the app's identity: maximal customizability. Implement a color picker and an optional background image input per widget.
+
+
+Design research (run as a background sub-agent):
+Spin up an agent to browse the web for new tab / browser start page / dashboard apps (examples: Tabliss, Momentum, Bonjourr, Heimdall, Homer) and collect ideas for: background options, font choices, color themes, widget layout patterns, and visual flourishes. Feed findings back as implementation decisions or GitHub issues. Tag them design-research.
+
+Offline / SCIF constraint — this is a hard requirement:
+This will be deployed in a classified environment with zero internet access. Every single asset — fonts, icons, libraries, backgrounds — must either be self-contained inline or bundled locally. No CDN links. No external URLs anywhere in the final build. Audit the codebase for any external dependencies and either vendor them in or replace them.
+
+Quality loop — run this repeatedly:
+After reaching a state you consider stable:
+
+Run a code-reviewer agent pass. Have it identify real bugs, accessibility gaps, broken logic, and security issues. Ignore style opinions unless they affect function.
+Address every issue it raises that you can resolve autonomously.
+For anything requiring human input (design decisions, ambiguous requirements, things that need browser testing), open a GitHub issue tagged needs-stan with enough context that one read is sufficient to act on it.
+Repeat the loop until no new actionable issues surface.
+
+
+Testing:
+Use the Chrome plugin to visually render and interact with the app after each significant change. Do not mark anything as working unless you have actually rendered and interacted with it. If the Chrome plugin cannot test something (e.g., file system interactions, certain edge cases), open a GitHub issue tagged needs-manual-test describing exactly what to test and what the expected behavior is.
+
+GitHub issues discipline:
+
+Keep the issues page as the living record of everything done and everything outstanding.
+Do not clutter it with resolved items — close them when done.
+Anything blocking progress that needs a decision from me goes in needs-stan.
+
+The target is either a shippable v1 or a solid beta with a clear, short punch-list. Deliver that.

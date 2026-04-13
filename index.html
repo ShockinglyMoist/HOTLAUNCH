@@ -2058,13 +2058,13 @@
             const s = styles[id];
             if (!s) return;
             if (s.bgColor) widget.style.backgroundColor = s.bgColor;
-            if (s.bgImage) {
+            if (s.bgImage && /^[a-zA-Z0-9_.\/\- ]+$/.test(s.bgImage)) {
                 widget.style.backgroundImage = `url('${s.bgImage}')`;
                 widget.style.backgroundSize = 'cover';
                 widget.style.backgroundPosition = 'center';
                 widget.setAttribute('data-bg-image', '1');
             }
-            if (s.textColor) {
+            if (s.textColor && /^#[0-9a-fA-F]{3,8}$/.test(s.textColor)) {
                 widget.style.color = s.textColor;
                 widget.querySelectorAll('.widget-title, .bookmark-link').forEach(el => el.style.color = s.textColor);
             }
@@ -2189,19 +2189,19 @@
                 <div class="modal-field">
                     <label>Background Color</label>
                     <div class="color-row">
-                        <input type="color" id="wbg-color" value="${current.bgColor || '#1a1a25'}">
-                        <input type="text" id="wbg-color-hex" value="${current.bgColor || ''}" placeholder="e.g. #1a1a25">
+                        <input type="color" id="wbg-color" value="${escapeAttr(current.bgColor || '#1a1a25')}">
+                        <input type="text" id="wbg-color-hex" value="${escapeAttr(current.bgColor || '')}" placeholder="e.g. #1a1a25">
                     </div>
                 </div>
                 <div class="modal-field">
                     <label>Background Image (relative path, e.g. backgrounds/my-bg.jpg)</label>
-                    <input type="text" id="wbg-image" value="${current.bgImage || ''}" placeholder="backgrounds/image.jpg">
+                    <input type="text" id="wbg-image" value="${escapeAttr(current.bgImage || '')}" placeholder="backgrounds/image.jpg">
                 </div>
                 <div class="modal-field">
                     <label>Text Color</label>
                     <div class="color-row">
-                        <input type="color" id="wbg-text" value="${current.textColor || '#ffffff'}">
-                        <input type="text" id="wbg-text-hex" value="${current.textColor || ''}" placeholder="e.g. #ffffff">
+                        <input type="color" id="wbg-text" value="${escapeAttr(current.textColor || '#ffffff')}">
+                        <input type="text" id="wbg-text-hex" value="${escapeAttr(current.textColor || '')}" placeholder="e.g. #ffffff">
                     </div>
                 </div>
                 <div class="modal-actions">
@@ -2235,7 +2235,7 @@
                 saveWidgetStyles(styles);
                 // Apply immediately
                 widget.style.backgroundColor = bgColor;
-                if (bgImage) {
+                if (bgImage && /^[a-zA-Z0-9_.\/\- ]+$/.test(bgImage)) {
                     widget.style.backgroundImage = `url('${bgImage}')`;
                     widget.style.backgroundSize = 'cover';
                     widget.style.backgroundPosition = 'center';
@@ -2530,8 +2530,8 @@
                                 } else if (action === 'sort') {
                                     const bookmarks = Array.from(widget.querySelectorAll('.bookmark'));
                                     bookmarks.sort((a, b) => {
-                                        const aT = a.querySelector('.bookmark-link').textContent.trim();
-                                        const bT = b.querySelector('.bookmark-link').textContent.trim();
+                                        const aT = (a.querySelector('.bookmark-link')?.textContent || '').trim();
+                                        const bT = (b.querySelector('.bookmark-link')?.textContent || '').trim();
                                         return aT.localeCompare(bT);
                                     });
                                     const list = widget.querySelector('.bookmarks-list');

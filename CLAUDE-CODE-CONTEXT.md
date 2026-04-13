@@ -10,10 +10,17 @@ The internal coverterm is HOLA (HO from Hot + LA from Launch).
 
 ## Architecture
 
-Everything lives in one file: `index.html`. All CSS and JS are inline. No build step, no dependencies, no package.json, no frameworks. It runs by opening the HTML file in a browser.
+Multi-file layout, designed for extract-and-run deployment:
+```
+HOTLAUNCH/
+  index.html          (main file — inline CSS + JS)
+  fonts/              (vendored Google Fonts — woff2)
+  backgrounds/        (user background images go here)
+```
+No build step, no dependencies, no package.json, no frameworks. Open `index.html` in a browser.
 
 ### CSS (top of file)
-- Google Fonts import (Share Tech Mono + IBM Plex Sans) with system font fallbacks for offline use
+- Local @font-face declarations loading from fonts/ directory (Share Tech Mono + IBM Plex Sans) with system font fallbacks
 - CSS custom properties in `:root` control the entire visual theme — colors, fonts, radii, shadows
 - Accent colors use RGB component variables (`--accent-r`, `--accent-g`, `--accent-b`) so rgba() values can reference them dynamically
 - Responsive grid: 4 columns > 1200px, 2 columns > 768px, 1 column below
@@ -30,15 +37,20 @@ Everything lives in one file: `index.html`. All CSS and JS are inline. No build 
 ### JavaScript (bottom of file)
 Key systems:
 - **Widget search/filter** — per-widget input filters bookmarks by text match
+- **Global search** — central search bar filters ALL bookmarks across widgets (Escape to reset)
 - **Collapse/expand** — click title area to toggle, saves state
-- **Widget menus** — dynamically created on first click, includes: Open all links, Sort bookmarks, Export widget, Display settings, Background, Delete widget
-- **Bookmark context menus** — right-click any bookmark for options (open, edit, copy link, duplicate, move, delete)
+- **Widget menus** — dynamically created on first click, includes: Add bookmark, Open all links, Sort bookmarks, Export widget, Display settings, Background, Delete widget
+- **Bookmark context menus** — right-click any bookmark for: Open, Edit, Change icon, Copy link, Duplicate, Delete (all functional)
+- **Per-widget customization** — each widget supports individual background color, background image (from backgrounds/ folder), and text color. Stored in localStorage key `'hotlaunch-widget-styles'`
 - **Drag and drop** — HTML5 drag API, widgets can be reordered within and across columns
 - **Layout persistence** — `saveLayout()` / `restoreLayout()` serialize widget order and collapse state to localStorage key `'startme-layout'`
 - **Theme engine** — `applyTheme(name)` sets CSS custom properties on `:root`, persists to localStorage key `'startme-theme'`
 - **Widget export** — `exportWidget(widget)` serializes bookmarks to JSON, triggers file download
 - **Widget import** — `importWidget(column)` opens file picker for .json, builds new widget via `createWidgetFromData()`
+- **Full dashboard export** — `exportFullDashboard()` exports everything (widgets, layout, theme, styles) as JSON backup
+- **Keyboard shortcuts** — `/` or `Ctrl+K` (search), `Escape` (close/reset), `Ctrl+E` (collapse all), `Ctrl+Shift+E` (export dashboard)
 - **`attachWidgetListeners(widget)`** — reusable function that wires up all event listeners for a widget (collapse, menu, search, context menu). Used for both initial widgets and dynamically imported ones.
+- **Security** — `escapeHtml()`, `escapeAttr()`, `isSafeUrl()` prevent XSS. DOM construction used instead of innerHTML for user data. URL protocol validation blocks `javascript:` URLs.
 
 ### Theme System
 7 themes defined in a `themes` JS object, each is a complete set of CSS variable overrides:
