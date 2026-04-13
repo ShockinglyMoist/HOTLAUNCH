@@ -5,8 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>🔮OPEN SOURCERY🔮 - Start.me</title>
     <style>
-        /* ===== GOOGLE FONTS IMPORT ===== */
-        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+        /* ===== LOCAL FONT FACES (SCIF/offline compatible) ===== */
+        @font-face {
+            font-family: 'Share Tech Mono';
+            src: url('fonts/ShareTechMono-Regular.woff2') format('woff2');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+        @font-face {
+            font-family: 'IBM Plex Sans';
+            src: url('fonts/IBMPlexSans-Variable.woff2') format('woff2');
+            font-weight: 100 700;
+            font-style: normal;
+            font-display: swap;
+        }
 
         /* ===== CSS CUSTOM PROPERTIES (Theme Variables) ===== */
         :root {
@@ -56,7 +69,7 @@
                 linear-gradient(0deg, var(--bg-overlay), var(--bg-overlay)),
                 radial-gradient(ellipse at 20% 50%, rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.03), transparent 50%),
                 radial-gradient(ellipse at 80% 80%, rgba(var(--accent-warm-r), var(--accent-warm-g), var(--accent-warm-b), 0.02), transparent 50%),
-                url('data:image/svg+xml,%3Csvg xmlns%3D%22http%3A//www.w3.org/2000/svg%22 width%3D%22100%22 height%3D%22100%22%3E%3Cdefs%3E%3CpatternId%3D%22scanlines%22 patternUnits%3D%22userSpaceOnUse%22 width%3D%22100%22 height%3D%224%22%3E%3Cline x1%3D%220%22 y1%3D%220%22 x2%3D%22100%22 y2%3D%220%22 stroke%3D%22%23ffffff%22 stroke-width%3D%221%22 opacity%3D%22.02%22/%3E%3C/pattern%3E%3C/defs%3E%3Crect width%3D%22100%22 height%3D%22100%22 fill%3D%22url(%23scanlines)%22/%3E%3C/svg%3E');
+                url('data:image/svg+xml,%3Csvg xmlns%3D%22http%3A//www.w3.org/2000/svg%22 width%3D%22100%22 height%3D%22100%22%3E%3Cdefs%3E%3Cpattern id%3D%22scanlines%22 patternUnits%3D%22userSpaceOnUse%22 width%3D%22100%22 height%3D%224%22%3E%3Cline x1%3D%220%22 y1%3D%220%22 x2%3D%22100%22 y2%3D%220%22 stroke%3D%22%23ffffff%22 stroke-width%3D%221%22 opacity%3D%22.02%22/%3E%3C/pattern%3E%3C/defs%3E%3Crect width%3D%22100%22 height%3D%22100%22 fill%3D%22url(%23scanlines)%22/%3E%3C/svg%3E');
             background-attachment: fixed;
             background-size: cover;
             color: var(--text-primary);
@@ -241,6 +254,7 @@
         .widget:hover {
             border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
             box-shadow: var(--card-shadow-hover);
+            transform: translateY(-2px);
         }
 
         .widget-header {
@@ -316,7 +330,9 @@
             transition: all 0.2s;
         }
 
-        .widget:hover .widget-menu-btn {
+        .widget:hover .widget-menu-btn,
+        .widget:focus-within .widget-menu-btn,
+        .widget-menu-btn:focus {
             opacity: 1;
         }
 
@@ -567,6 +583,172 @@
         .context-menu-item:hover {
             background-color: rgba(255, 255, 255, 0.1);
         }
+
+        /* ===== MODAL OVERLAY ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.15s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            min-width: 320px;
+            max-width: 480px;
+            width: 90%;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+        }
+
+        .modal h3 {
+            font-family: var(--font-display);
+            font-size: 15px;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            letter-spacing: 0.5px;
+        }
+
+        .modal-field {
+            margin-bottom: 14px;
+        }
+
+        .modal-field label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            font-family: var(--font-display);
+        }
+
+        .modal-field input[type="text"],
+        .modal-field input[type="url"],
+        .modal-field select {
+            width: 100%;
+            padding: 8px 10px;
+            background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
+            border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
+            border-radius: var(--card-radius);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: var(--font-body);
+        }
+
+        .modal-field input:focus,
+        .modal-field select:focus {
+            outline: none;
+            border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+            box-shadow: 0 0 8px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
+        }
+
+        .modal-field input[type="color"] {
+            width: 48px;
+            height: 32px;
+            padding: 2px;
+            border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+            border-radius: var(--card-radius);
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .modal-field .color-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-field .color-row input[type="text"] {
+            flex: 1;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .modal-btn {
+            padding: 7px 16px;
+            border-radius: var(--card-radius);
+            font-size: 13px;
+            font-family: var(--font-display);
+            cursor: pointer;
+            border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+            transition: all 0.2s;
+        }
+
+        .modal-btn-cancel {
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .modal-btn-cancel:hover {
+            color: var(--text-primary);
+            border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
+        }
+
+        .modal-btn-primary {
+            background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
+            color: var(--text-primary);
+        }
+
+        .modal-btn-primary:hover {
+            background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+        }
+
+        .modal-btn-danger {
+            background: rgba(255, 60, 60, 0.15);
+            color: #ff6b6b;
+            border-color: rgba(255, 60, 60, 0.3);
+        }
+
+        .modal-btn-danger:hover {
+            background: rgba(255, 60, 60, 0.3);
+        }
+
+        /* ===== WIDGET BACKGROUND IMAGE SUPPORT ===== */
+        .widget[data-bg-image] {
+            background-size: cover;
+            background-position: center;
+        }
+
+        .widget[data-bg-image] .widget-header,
+        .widget[data-bg-image] .widget-body {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        /* ===== TOAST NOTIFICATIONS ===== */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+            border-radius: var(--card-radius);
+            padding: 10px 18px;
+            font-size: 13px;
+            font-family: var(--font-display);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            z-index: 600;
+            animation: toastIn 0.3s ease, toastOut 0.3s ease 2.2s forwards;
+        }
+
+        @keyframes toastIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+        @keyframes toastOut { from { opacity:1; } to { opacity:0; } }
 
         /* ===== HIDDEN CLASS ===== */
         .hidden {
@@ -1599,15 +1781,72 @@
     </div>
 
     <script>
-        // ===== GOOGLE SEARCH =====
+        // ===== UTILITY: TOAST NOTIFICATION =====
+        function showToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'toast';
+            t.setAttribute('role', 'alert');
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 2600);
+        }
+
+        // ===== UTILITY: ESCAPE HTML (XSS prevention) =====
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+        function escapeAttr(str) {
+            return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+        function isSafeUrl(url) {
+            try {
+                const u = new URL(url, window.location.href);
+                return ['http:', 'https:', 'ftp:', 'file:'].includes(u.protocol);
+            } catch { return false; }
+        }
+
+        // ===== UTILITY: MODAL DIALOG =====
+        function showModal(html) {
+            const overlay = document.createElement('div');
+            overlay.className = 'modal-overlay';
+            overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) overlay.remove();
+            });
+            document.body.appendChild(overlay);
+            const firstInput = overlay.querySelector('input');
+            if (firstInput) firstInput.focus();
+            return overlay;
+        }
+
+        function closeModal(el) {
+            const overlay = el.closest('.modal-overlay');
+            if (overlay) overlay.remove();
+        }
+
+        // ===== SEARCH BAR (offline-safe) =====
         const googleSearchInput = document.getElementById('googleSearch');
         if (googleSearchInput) {
+            googleSearchInput.setAttribute('placeholder', '\uD83D\uDD0D Search bookmarks globally...');
             googleSearchInput.addEventListener('keypress', (e) => {
                 if (e.key === 'Enter') {
                     const query = googleSearchInput.value.trim();
                     if (query) {
-                        window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
-                        googleSearchInput.value = '';
+                        // Global bookmark search — highlight matching bookmarks across all widgets
+                        const allBookmarks = document.querySelectorAll('.bookmark');
+                        const lq = query.toLowerCase();
+                        let matchCount = 0;
+                        allBookmarks.forEach(b => {
+                            const text = (b.getAttribute('data-name') || '') + ' ' + b.textContent;
+                            const match = text.toLowerCase().includes(lq);
+                            b.style.display = match ? '' : 'none';
+                            if (match) matchCount++;
+                        });
+                        // Expand all widgets so matches are visible
+                        document.querySelectorAll('.widget.collapsed').forEach(w => w.classList.remove('collapsed'));
+                        showToast(`${matchCount} bookmark(s) found — press Escape to clear`);
                     }
                 }
             });
@@ -1661,62 +1900,28 @@
             }
         });
 
-        // (Collapse/expand and menu listeners are handled by attachWidgetListeners below)
-
-        // ===== BOOKMARK CONTEXT MENU =====
-        document.querySelectorAll('.bookmark').forEach((bookmark) => {
-            bookmark.addEventListener('contextmenu', (e) => {
-                e.preventDefault();
-
-                // Close existing menu
-                const existing = document.querySelector('.bookmark-context-menu.active');
-                if (existing) existing.classList.remove('active');
-
-                let menu = document.querySelector('.bookmark-context-menu');
-                if (!menu) {
-                    menu = document.createElement('div');
-                    menu.className = 'bookmark-context-menu';
-                    menu.innerHTML = `
-                        <button class="context-menu-item">Open in new tab</button>
-                        <button class="context-menu-item">Edit bookmark</button>
-                        <button class="context-menu-item">Change icon</button>
-                        <button class="context-menu-item">Copy link to clipboard</button>
-                        <button class="context-menu-item">Duplicate bookmark</button>
-                        <button class="context-menu-item">Move bookmark</button>
-                        <button class="context-menu-item">Delete</button>
-                    `;
-                    document.body.appendChild(menu);
-                }
-
-                menu.style.left = e.pageX + 'px';
-                menu.style.top = e.pageY + 'px';
-                menu.classList.add('active');
-
-                // Handle context menu items
-                const items = menu.querySelectorAll('.context-menu-item');
-                items[0].onclick = () => {
-                    window.open(bookmark.href, '_blank');
-                    menu.classList.remove('active');
-                };
-                items[3].onclick = () => {
-                    navigator.clipboard.writeText(bookmark.href);
-                    menu.classList.remove('active');
-                };
-            });
-        });
-
-        document.addEventListener('click', () => {
-            const menu = document.querySelector('.bookmark-context-menu');
-            if (menu) menu.classList.remove('active');
-        });
+        // (Collapse/expand, menu, and context menu listeners are handled by attachWidgetListeners below)
 
         // ===== NAV TABS =====
+        const tabWidgetMap = {
+            'all': null, // show all
+            'ctf': ['ctf', 'navigation'],
+            'learn': ['podcasts', 'books', 'training', 'startme']
+        };
         document.querySelectorAll('.nav-tab').forEach((tab) => {
             tab.addEventListener('click', () => {
-                document.querySelectorAll('.nav-tab').forEach((t) => {
-                    t.classList.remove('active');
-                });
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
                 tab.classList.add('active');
+                const tabName = tab.dataset.tab;
+                const allowed = tabWidgetMap[tabName];
+                document.querySelectorAll('.widget').forEach(w => {
+                    if (!allowed) {
+                        w.style.display = '';
+                    } else {
+                        const widgetId = (w.dataset.widget || '').toLowerCase();
+                        w.style.display = allowed.some(a => widgetId.includes(a)) ? '' : 'none';
+                    }
+                });
             });
         });
 
@@ -1840,6 +2045,31 @@
 
         restoreLayout();
 
+        // ===== PER-WIDGET CUSTOMIZATION STORAGE =====
+        function loadWidgetStyles() {
+            try { return JSON.parse(localStorage.getItem('hotlaunch-widget-styles')) || {}; } catch(e) { return {}; }
+        }
+        function saveWidgetStyles(styles) {
+            try { localStorage.setItem('hotlaunch-widget-styles', JSON.stringify(styles)); } catch(e) {}
+        }
+        function applyWidgetStyle(widget) {
+            const id = getWidgetId(widget);
+            const styles = loadWidgetStyles();
+            const s = styles[id];
+            if (!s) return;
+            if (s.bgColor) widget.style.backgroundColor = s.bgColor;
+            if (s.bgImage) {
+                widget.style.backgroundImage = `url('${s.bgImage}')`;
+                widget.style.backgroundSize = 'cover';
+                widget.style.backgroundPosition = 'center';
+                widget.setAttribute('data-bg-image', '1');
+            }
+            if (s.textColor) {
+                widget.style.color = s.textColor;
+                widget.querySelectorAll('.widget-title, .bookmark-link').forEach(el => el.style.color = s.textColor);
+            }
+        }
+
         // ===== EXPORT WIDGET =====
         function exportWidget(widget) {
             const title = getWidgetId(widget);
@@ -1848,10 +2078,11 @@
                 bookmarks.push({
                     title: b.querySelector('.bookmark-link')?.textContent?.trim() || '',
                     url: b.href || '',
-                    iconColor: b.querySelector('.bookmark-icon')?.style?.background || ''
+                    iconColor: b.querySelector('.bookmark-icon')?.style?.background || '',
+                    iconText: b.querySelector('.bookmark-icon')?.textContent?.trim() || ''
                 });
             });
-            const data = { name: title, bookmarks, exportedAt: new Date().toISOString() };
+            const data = { name: title, bookmarks, exportedAt: new Date().toISOString(), version: 2 };
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -1859,6 +2090,7 @@
             a.download = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json';
             a.click();
             URL.revokeObjectURL(url);
+            showToast(`Exported "${title}"`);
         }
 
         // ===== IMPORT WIDGET =====
@@ -1874,13 +2106,14 @@
                     try {
                         const data = JSON.parse(ev.target.result);
                         if (!data.name || !data.bookmarks) {
-                            alert('Invalid widget file format.');
+                            showToast('Invalid widget file format.');
                             return;
                         }
                         createWidgetFromData(data, column);
                         saveLayout();
+                        showToast(`Imported "${data.name}"`);
                     } catch(err) {
-                        alert('Failed to parse widget file.');
+                        showToast('Failed to parse widget file.');
                     }
                 };
                 reader.readAsText(file);
@@ -1893,34 +2126,46 @@
             widget.className = 'widget';
             widget.setAttribute('draggable', 'true');
 
-            let bookmarksHtml = '';
-            data.bookmarks.forEach(b => {
-                const initials = b.title.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
-                const color = b.iconColor || `hsl(${Math.random()*360}, 70%, 45%)`;
-                bookmarksHtml += `
-                    <a href="${b.url}" target="_blank" rel="noopener noreferrer" class="bookmark" data-name="${b.title}">
-                        <div class="bookmark-icon" style="background: ${color};">${initials}</div>
-                        <span class="bookmark-link">${b.title}</span>
-                    </a>`;
-            });
-
+            // Build structure safely — no innerHTML with user data
             widget.innerHTML = `
                 <div class="widget-header">
                     <div class="widget-title-area">
-                        <span class="widget-chevron">▼</span>
-                        <h2 class="widget-title">${data.name}</h2>
+                        <span class="widget-chevron">\u25BC</span>
+                        <h2 class="widget-title"></h2>
                     </div>
                     <div class="widget-controls">
-                        <button class="widget-menu-btn" title="Menu">⋮</button>
+                        <button class="widget-menu-btn" title="Menu">\u22EE</button>
                     </div>
                 </div>
                 <div class="widget-body">
                     <div class="widget-search-wrapper">
                         <input type="text" class="widget-search-input" placeholder="Filter...">
-                        <button class="search-clear-btn" style="display: none;">×</button>
+                        <button class="search-clear-btn" style="display: none;">\u00D7</button>
                     </div>
-                    <div class="bookmarks-list">${bookmarksHtml}</div>
+                    <div class="bookmarks-list"></div>
                 </div>`;
+            widget.querySelector('.widget-title').textContent = data.name;
+            const list = widget.querySelector('.bookmarks-list');
+            data.bookmarks.forEach(b => {
+                if (b.url && !isSafeUrl(b.url)) return; // skip javascript: URLs
+                const a = document.createElement('a');
+                a.href = b.url || '#';
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = 'bookmark';
+                a.setAttribute('data-name', b.title || '');
+                const icon = document.createElement('div');
+                icon.className = 'bookmark-icon';
+                const initials = b.iconText || (b.title || '').split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+                icon.textContent = initials;
+                icon.style.background = b.iconColor || `hsl(${Math.floor(Math.random()*360)}, 70%, 45%)`;
+                const span = document.createElement('span');
+                span.className = 'bookmark-link';
+                span.textContent = b.title || '';
+                a.appendChild(icon);
+                a.appendChild(span);
+                list.appendChild(a);
+            });
 
             const importBtn = column.querySelector('.column-import-btn');
             if (importBtn) {
@@ -1930,8 +2175,291 @@
             }
 
             attachWidgetListeners(widget);
+            applyWidgetStyle(widget);
         }
 
+        // ===== WIDGET BACKGROUND/COLOR MODAL =====
+        function showWidgetBackgroundModal(widget) {
+            const id = getWidgetId(widget);
+            const styles = loadWidgetStyles();
+            const current = styles[id] || {};
+
+            const overlay = showModal(`
+                <h3>Widget Background: ${escapeHtml(id)}</h3>
+                <div class="modal-field">
+                    <label>Background Color</label>
+                    <div class="color-row">
+                        <input type="color" id="wbg-color" value="${current.bgColor || '#1a1a25'}">
+                        <input type="text" id="wbg-color-hex" value="${current.bgColor || ''}" placeholder="e.g. #1a1a25">
+                    </div>
+                </div>
+                <div class="modal-field">
+                    <label>Background Image (relative path, e.g. backgrounds/my-bg.jpg)</label>
+                    <input type="text" id="wbg-image" value="${current.bgImage || ''}" placeholder="backgrounds/image.jpg">
+                </div>
+                <div class="modal-field">
+                    <label>Text Color</label>
+                    <div class="color-row">
+                        <input type="color" id="wbg-text" value="${current.textColor || '#ffffff'}">
+                        <input type="text" id="wbg-text-hex" value="${current.textColor || ''}" placeholder="e.g. #ffffff">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-danger" onclick="this.closest('.modal-overlay').querySelector('#wbg-reset').click()">Reset</button>
+                    <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
+                    <button class="modal-btn modal-btn-primary" id="wbg-save">Apply</button>
+                    <button id="wbg-reset" style="display:none"></button>
+                </div>
+            `);
+
+            // Sync color pickers with hex inputs
+            overlay.querySelector('#wbg-color').addEventListener('input', (e) => {
+                overlay.querySelector('#wbg-color-hex').value = e.target.value;
+            });
+            overlay.querySelector('#wbg-color-hex').addEventListener('input', (e) => {
+                if (/^#[0-9a-f]{6}$/i.test(e.target.value)) overlay.querySelector('#wbg-color').value = e.target.value;
+            });
+            overlay.querySelector('#wbg-text').addEventListener('input', (e) => {
+                overlay.querySelector('#wbg-text-hex').value = e.target.value;
+            });
+            overlay.querySelector('#wbg-text-hex').addEventListener('input', (e) => {
+                if (/^#[0-9a-f]{6}$/i.test(e.target.value)) overlay.querySelector('#wbg-text').value = e.target.value;
+            });
+
+            overlay.querySelector('#wbg-save').addEventListener('click', () => {
+                const bgColor = overlay.querySelector('#wbg-color-hex').value || overlay.querySelector('#wbg-color').value;
+                const bgImage = overlay.querySelector('#wbg-image').value.trim();
+                const textColor = overlay.querySelector('#wbg-text-hex').value || overlay.querySelector('#wbg-text').value;
+                const styles = loadWidgetStyles();
+                styles[id] = { bgColor, bgImage, textColor };
+                saveWidgetStyles(styles);
+                // Apply immediately
+                widget.style.backgroundColor = bgColor;
+                if (bgImage) {
+                    widget.style.backgroundImage = `url('${bgImage}')`;
+                    widget.style.backgroundSize = 'cover';
+                    widget.style.backgroundPosition = 'center';
+                    widget.setAttribute('data-bg-image', '1');
+                } else {
+                    widget.style.backgroundImage = '';
+                    widget.removeAttribute('data-bg-image');
+                }
+                if (textColor) {
+                    widget.style.color = textColor;
+                    widget.querySelectorAll('.widget-title, .bookmark-link').forEach(el => el.style.color = textColor);
+                }
+                closeModal(overlay);
+                showToast('Widget style updated');
+            });
+
+            overlay.querySelector('#wbg-reset').addEventListener('click', () => {
+                const styles = loadWidgetStyles();
+                delete styles[id];
+                saveWidgetStyles(styles);
+                widget.style.backgroundColor = '';
+                widget.style.backgroundImage = '';
+                widget.style.color = '';
+                widget.removeAttribute('data-bg-image');
+                widget.querySelectorAll('.widget-title, .bookmark-link').forEach(el => el.style.color = '');
+                closeModal(overlay);
+                showToast('Widget style reset');
+            });
+        }
+
+        // ===== DISPLAY SETTINGS MODAL =====
+        function showDisplaySettingsModal(widget) {
+            const title = widget.querySelector('.widget-title');
+            const overlay = showModal(`
+                <h3>Display Settings</h3>
+                <div class="modal-field">
+                    <label>Widget Title</label>
+                    <input type="text" id="ds-title" value="${title ? escapeAttr(title.textContent.trim()) : ''}">
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
+                    <button class="modal-btn modal-btn-primary" id="ds-save">Save</button>
+                </div>
+            `);
+            overlay.querySelector('#ds-save').addEventListener('click', () => {
+                const newTitle = overlay.querySelector('#ds-title').value.trim();
+                if (newTitle && title) {
+                    title.textContent = newTitle;
+                    saveLayout();
+                    showToast('Title updated');
+                }
+                closeModal(overlay);
+            });
+        }
+
+        // ===== EDIT BOOKMARK MODAL =====
+        function showEditBookmarkModal(bookmark) {
+            const nameEl = bookmark.querySelector('.bookmark-link');
+            const iconEl = bookmark.querySelector('.bookmark-icon');
+            const overlay = showModal(`
+                <h3>Edit Bookmark</h3>
+                <div class="modal-field">
+                    <label>Name</label>
+                    <input type="text" id="eb-name" value="${nameEl ? escapeAttr(nameEl.textContent.trim()) : ''}">
+                </div>
+                <div class="modal-field">
+                    <label>URL</label>
+                    <input type="url" id="eb-url" value="${escapeAttr(bookmark.href || '')}">
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
+                    <button class="modal-btn modal-btn-primary" id="eb-save">Save</button>
+                </div>
+            `);
+            overlay.querySelector('#eb-save').addEventListener('click', () => {
+                const name = overlay.querySelector('#eb-name').value.trim();
+                const url = overlay.querySelector('#eb-url').value.trim();
+                if (name && nameEl) nameEl.textContent = name;
+                if (url && isSafeUrl(url)) bookmark.href = url;
+                else if (url) { showToast('Invalid URL protocol'); return; }
+                if (name) bookmark.setAttribute('data-name', name);
+                closeModal(overlay);
+                showToast('Bookmark updated');
+            });
+        }
+
+        // ===== CHANGE ICON MODAL =====
+        function showChangeIconModal(bookmark) {
+            const iconEl = bookmark.querySelector('.bookmark-icon');
+            const overlay = showModal(`
+                <h3>Change Icon</h3>
+                <div class="modal-field">
+                    <label>Icon Text (1-3 characters)</label>
+                    <input type="text" id="ci-text" value="${iconEl ? iconEl.textContent.trim() : ''}" maxlength="3">
+                </div>
+                <div class="modal-field">
+                    <label>Icon Color</label>
+                    <div class="color-row">
+                        <input type="color" id="ci-color" value="#4488cc">
+                        <input type="text" id="ci-color-hex" placeholder="#4488cc">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
+                    <button class="modal-btn modal-btn-primary" id="ci-save">Save</button>
+                </div>
+            `);
+            overlay.querySelector('#ci-color').addEventListener('input', (e) => {
+                overlay.querySelector('#ci-color-hex').value = e.target.value;
+            });
+            overlay.querySelector('#ci-save').addEventListener('click', () => {
+                const text = overlay.querySelector('#ci-text').value.trim();
+                const color = overlay.querySelector('#ci-color-hex').value || overlay.querySelector('#ci-color').value;
+                if (text && iconEl) iconEl.textContent = text;
+                if (color && iconEl) iconEl.style.background = color;
+                closeModal(overlay);
+                showToast('Icon updated');
+            });
+        }
+
+        // ===== ADD BOOKMARK MODAL =====
+        function showAddBookmarkModal(widget) {
+            const overlay = showModal(`
+                <h3>Add Bookmark</h3>
+                <div class="modal-field">
+                    <label>Name</label>
+                    <input type="text" id="ab-name" placeholder="My Site">
+                </div>
+                <div class="modal-field">
+                    <label>URL</label>
+                    <input type="url" id="ab-url" placeholder="https://example.com">
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
+                    <button class="modal-btn modal-btn-primary" id="ab-save">Add</button>
+                </div>
+            `);
+            overlay.querySelector('#ab-save').addEventListener('click', () => {
+                const name = overlay.querySelector('#ab-name').value.trim();
+                const url = overlay.querySelector('#ab-url').value.trim();
+                if (!name || !url) { showToast('Name and URL are required'); return; }
+                if (!isSafeUrl(url)) { showToast('Invalid URL protocol'); return; }
+                const initials = name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+                const hue = Math.floor(Math.random() * 360);
+                const list = widget.querySelector('.bookmarks-list');
+                if (list) {
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.target = '_blank';
+                    a.rel = 'noopener noreferrer';
+                    a.className = 'bookmark';
+                    a.setAttribute('data-name', name);
+                    const icon = document.createElement('div');
+                    icon.className = 'bookmark-icon';
+                    icon.style.background = `hsl(${hue}, 70%, 45%)`;
+                    icon.textContent = initials;
+                    const span = document.createElement('span');
+                    span.className = 'bookmark-link';
+                    span.textContent = name;
+                    a.appendChild(icon);
+                    a.appendChild(span);
+                    list.appendChild(a);
+                    attachBookmarkContextMenu(a, widget);
+                    showToast(`Added "${escapeHtml(name)}"`);
+                }
+                closeModal(overlay);
+            });
+        }
+
+        // ===== BOOKMARK CONTEXT MENU HANDLER =====
+        function attachBookmarkContextMenu(bookmark, widget) {
+            bookmark.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const existing = document.querySelector('.bookmark-context-menu.active');
+                if (existing) existing.classList.remove('active');
+
+                let menu = document.querySelector('.bookmark-context-menu');
+                if (!menu) {
+                    menu = document.createElement('div');
+                    menu.className = 'bookmark-context-menu';
+                    menu.innerHTML = `
+                        <button class="context-menu-item" data-action="open">Open in new tab</button>
+                        <button class="context-menu-item" data-action="edit">Edit bookmark</button>
+                        <button class="context-menu-item" data-action="icon">Change icon</button>
+                        <button class="context-menu-item" data-action="copy">Copy link to clipboard</button>
+                        <button class="context-menu-item" data-action="duplicate">Duplicate bookmark</button>
+                        <button class="context-menu-item" data-action="delete">Delete</button>
+                    `;
+                    document.body.appendChild(menu);
+                }
+
+                menu.style.left = e.pageX + 'px';
+                menu.style.top = e.pageY + 'px';
+                menu.classList.add('active');
+
+                // Re-bind all handlers for current bookmark
+                menu.querySelectorAll('.context-menu-item').forEach(item => {
+                    item.onclick = () => {
+                        const action = item.dataset.action;
+                        menu.classList.remove('active');
+                        if (action === 'open') {
+                            window.open(bookmark.href, '_blank');
+                        } else if (action === 'edit') {
+                            showEditBookmarkModal(bookmark);
+                        } else if (action === 'icon') {
+                            showChangeIconModal(bookmark);
+                        } else if (action === 'copy') {
+                            navigator.clipboard.writeText(bookmark.href).then(() => showToast('Link copied'));
+                        } else if (action === 'duplicate') {
+                            const clone = bookmark.cloneNode(true);
+                            bookmark.parentNode.insertBefore(clone, bookmark.nextSibling);
+                            attachBookmarkContextMenu(clone, widget);
+                            showToast('Bookmark duplicated');
+                        } else if (action === 'delete') {
+                            bookmark.remove();
+                            showToast('Bookmark deleted');
+                        }
+                    };
+                });
+            });
+        }
+
+        // ===== ATTACH WIDGET LISTENERS =====
         function attachWidgetListeners(widget) {
             // Collapse/expand
             const titleArea = widget.querySelector('.widget-title-area');
@@ -1947,63 +2475,74 @@
             if (menuBtn) {
                 menuBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    // Close all other open menus first
                     document.querySelectorAll('.widget-menu.active').forEach(m => {
                         if (m.closest('.widget') !== widget) m.classList.remove('active');
                     });
-                    const menu = widget.querySelector('.widget-menu') || document.createElement('div');
-                    if (!widget.querySelector('.widget-menu')) {
+                    let menu = widget.querySelector('.widget-menu');
+                    if (!menu) {
+                        menu = document.createElement('div');
                         menu.className = 'widget-menu';
                         const isTextWidget = widget.querySelector('.text-widget-body');
 
                         if (isTextWidget) {
                             menu.innerHTML = `
-                                <button class="widget-menu-item">Share widget</button>
-                                <button class="widget-menu-item">Background</button>
-                                <button class="widget-menu-item">Delete widget</button>
+                                <button class="widget-menu-item" data-action="export">Share widget</button>
+                                <button class="widget-menu-item" data-action="background">Background</button>
+                                <button class="widget-menu-item" data-action="delete">Delete widget</button>
                             `;
                         } else {
                             menu.innerHTML = `
-                                <button class="widget-menu-item">Open all links in tabs</button>
-                                <button class="widget-menu-item submenu-toggle">Sort bookmarks</button>
-                                <button class="widget-menu-item">Export widget</button>
-                                <button class="widget-menu-item">Display settings</button>
-                                <button class="widget-menu-item">Background</button>
-                                <button class="widget-menu-item">Delete widget</button>
+                                <button class="widget-menu-item" data-action="add-bookmark">Add bookmark</button>
+                                <button class="widget-menu-item" data-action="open-all">Open all links in tabs</button>
+                                <button class="widget-menu-item" data-action="sort">Sort bookmarks</button>
+                                <button class="widget-menu-item" data-action="export">Export widget</button>
+                                <button class="widget-menu-item" data-action="display">Display settings</button>
+                                <button class="widget-menu-item" data-action="background">Background</button>
+                                <button class="widget-menu-item" data-action="delete">Delete widget</button>
                             `;
                         }
 
                         widget.appendChild(menu);
 
-                        // Attach menu item listeners
-                        const items = menu.querySelectorAll('.widget-menu-item');
-                        items.forEach((item) => {
-                            item.addEventListener('click', (e) => {
-                                const text = item.textContent.trim();
-                                if (text === 'Open all links in tabs') {
-                                    widget.querySelectorAll('.bookmark').forEach(b => {
-                                        window.open(b.href, '_blank');
-                                    });
-                                    menu.classList.remove('active');
-                                } else if (text === 'Export widget') {
+                        menu.querySelectorAll('.widget-menu-item').forEach(item => {
+                            item.addEventListener('click', () => {
+                                const action = item.dataset.action;
+                                menu.classList.remove('active');
+                                if (action === 'open-all') {
+                                    widget.querySelectorAll('.bookmark').forEach(b => window.open(b.href, '_blank'));
+                                } else if (action === 'export') {
                                     exportWidget(widget);
-                                    menu.classList.remove('active');
-                                } else if (text === 'Delete widget') {
-                                    if (confirm('Delete this widget?')) {
+                                } else if (action === 'delete') {
+                                    const overlay = showModal(`
+                                        <h3>Delete Widget?</h3>
+                                        <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">This will remove "${escapeHtml(getWidgetId(widget))}" and all its bookmarks.</p>
+                                        <div class="modal-actions">
+                                            <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
+                                            <button class="modal-btn modal-btn-danger" id="del-confirm">Delete</button>
+                                        </div>
+                                    `);
+                                    overlay.querySelector('#del-confirm').addEventListener('click', () => {
                                         widget.remove();
                                         saveLayout();
-                                    }
-                                    menu.classList.remove('active');
-                                } else if (text === 'Sort bookmarks') {
+                                        closeModal(overlay);
+                                        showToast('Widget deleted');
+                                    });
+                                } else if (action === 'sort') {
                                     const bookmarks = Array.from(widget.querySelectorAll('.bookmark'));
                                     bookmarks.sort((a, b) => {
-                                        const aText = a.querySelector('.bookmark-link').textContent.trim();
-                                        const bText = b.querySelector('.bookmark-link').textContent.trim();
-                                        return aText.localeCompare(bText);
+                                        const aT = a.querySelector('.bookmark-link').textContent.trim();
+                                        const bT = b.querySelector('.bookmark-link').textContent.trim();
+                                        return aT.localeCompare(bT);
                                     });
                                     const list = widget.querySelector('.bookmarks-list');
                                     bookmarks.forEach(b => list.appendChild(b));
-                                    menu.classList.remove('active');
+                                    showToast('Bookmarks sorted');
+                                } else if (action === 'display') {
+                                    showDisplaySettingsModal(widget);
+                                } else if (action === 'background') {
+                                    showWidgetBackgroundModal(widget);
+                                } else if (action === 'add-bookmark') {
+                                    showAddBookmarkModal(widget);
                                 }
                             });
                         });
@@ -2018,12 +2557,11 @@
             if (searchInput) {
                 searchInput.addEventListener('input', () => {
                     const query = searchInput.value.toLowerCase();
-                    const bookmarks = widget.querySelectorAll('.bookmark');
-                    bookmarks.forEach(b => {
+                    widget.querySelectorAll('.bookmark').forEach(b => {
                         const text = b.textContent.toLowerCase();
                         b.style.display = text.includes(query) ? '' : 'none';
                     });
-                    searchClearBtn.style.display = query ? 'block' : 'none';
+                    if (searchClearBtn) searchClearBtn.style.display = query ? 'block' : 'none';
                 });
             }
             if (searchClearBtn) {
@@ -2033,44 +2571,13 @@
                 });
             }
 
-            // Bookmarks context menu
-            widget.querySelectorAll('.bookmark').forEach((bookmark) => {
-                bookmark.addEventListener('contextmenu', (e) => {
-                    e.preventDefault();
-                    const existing = document.querySelector('.bookmark-context-menu.active');
-                    if (existing) existing.classList.remove('active');
-
-                    let menu = document.querySelector('.bookmark-context-menu');
-                    if (!menu) {
-                        menu = document.createElement('div');
-                        menu.className = 'bookmark-context-menu';
-                        menu.innerHTML = `
-                            <button class="context-menu-item">Open in new tab</button>
-                            <button class="context-menu-item">Edit bookmark</button>
-                            <button class="context-menu-item">Change icon</button>
-                            <button class="context-menu-item">Copy link to clipboard</button>
-                            <button class="context-menu-item">Duplicate bookmark</button>
-                            <button class="context-menu-item">Move bookmark</button>
-                            <button class="context-menu-item">Delete</button>
-                        `;
-                        document.body.appendChild(menu);
-                    }
-
-                    menu.style.left = e.pageX + 'px';
-                    menu.style.top = e.pageY + 'px';
-                    menu.classList.add('active');
-
-                    const items = menu.querySelectorAll('.context-menu-item');
-                    items[0].onclick = () => {
-                        window.open(bookmark.href, '_blank');
-                        menu.classList.remove('active');
-                    };
-                    items[3].onclick = () => {
-                        navigator.clipboard.writeText(bookmark.href);
-                        menu.classList.remove('active');
-                    };
-                });
+            // Bookmark context menus
+            widget.querySelectorAll('.bookmark').forEach(bookmark => {
+                attachBookmarkContextMenu(bookmark, widget);
             });
+
+            // Apply saved per-widget styles
+            applyWidgetStyle(widget);
         }
 
         // ===== ADD IMPORT BUTTONS TO COLUMNS =====
@@ -2089,9 +2596,9 @@
 
         // Close menus when clicking outside
         document.addEventListener('click', () => {
-            document.querySelectorAll('.widget-menu.active').forEach((m) => {
-                m.classList.remove('active');
-            });
+            document.querySelectorAll('.widget-menu.active').forEach(m => m.classList.remove('active'));
+            const ctxMenu = document.querySelector('.bookmark-context-menu.active');
+            if (ctxMenu) ctxMenu.classList.remove('active');
         });
 
         // ===== THEME ENGINE =====
@@ -2301,6 +2808,109 @@
                 applyTheme(saved);
             }
         })();
+
+        // ===== KEYBOARD SHORTCUTS =====
+        document.addEventListener('keydown', (e) => {
+            // Don't trigger shortcuts when typing in an input/textarea
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
+                if (e.key === 'Escape') {
+                    e.target.blur();
+                    // Clear search inputs and restore bookmarks
+                    if (e.target.classList.contains('widget-search-input') || e.target.id === 'bookmarkSearch') {
+                        e.target.value = '';
+                        e.target.dispatchEvent(new Event('input'));
+                    }
+                    // Restore all bookmarks if global search was used
+                    document.querySelectorAll('.bookmark').forEach(b => b.style.display = '');
+                }
+                return;
+            }
+
+            // Escape — close modals, menus
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay').forEach(m => m.remove());
+                document.querySelectorAll('.widget-menu.active').forEach(m => m.classList.remove('active'));
+                const ctx = document.querySelector('.bookmark-context-menu.active');
+                if (ctx) ctx.classList.remove('active');
+                // Restore all bookmarks visibility
+                document.querySelectorAll('.bookmark').forEach(b => b.style.display = '');
+            }
+
+            // "/" or Ctrl+K — focus global search
+            if (e.key === '/' || (e.ctrlKey && e.key === 'k')) {
+                e.preventDefault();
+                const search = document.getElementById('bookmarkSearch') || document.getElementById('googleSearch');
+                if (search) search.focus();
+            }
+
+            // Ctrl+E — toggle collapse all widgets
+            if (e.ctrlKey && e.key === 'e') {
+                e.preventDefault();
+                const widgets = document.querySelectorAll('.widget');
+                const anyExpanded = Array.from(widgets).some(w => !w.classList.contains('collapsed'));
+                widgets.forEach(w => {
+                    if (anyExpanded) w.classList.add('collapsed');
+                    else w.classList.remove('collapsed');
+                });
+                saveLayout();
+                showToast(anyExpanded ? 'All widgets collapsed' : 'All widgets expanded');
+            }
+
+            // Ctrl+Shift+E — export full dashboard backup
+            if (e.ctrlKey && e.shiftKey && e.key === 'E') {
+                e.preventDefault();
+                exportFullDashboard();
+            }
+        });
+
+        // ===== FULL DASHBOARD EXPORT/IMPORT =====
+        function exportFullDashboard() {
+            const data = {
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                theme: document.getElementById('themePicker')?.value || 'cyberpunk',
+                widgetStyles: loadWidgetStyles(),
+                layout: [],
+                widgets: []
+            };
+            document.querySelectorAll('.column').forEach((col, colIndex) => {
+                const colWidgets = [];
+                col.querySelectorAll('.widget').forEach(w => {
+                    const id = getWidgetId(w);
+                    const isText = !!w.querySelector('.text-widget-body');
+                    const widgetData = {
+                        id,
+                        collapsed: w.classList.contains('collapsed'),
+                        column: colIndex,
+                        isText,
+                    };
+                    if (isText) {
+                        widgetData.html = w.querySelector('.text-widget-body')?.innerHTML || '';
+                    } else {
+                        widgetData.bookmarks = [];
+                        w.querySelectorAll('.bookmark').forEach(b => {
+                            widgetData.bookmarks.push({
+                                title: b.querySelector('.bookmark-link')?.textContent?.trim() || '',
+                                url: b.href || '',
+                                iconColor: b.querySelector('.bookmark-icon')?.style?.background || '',
+                                iconText: b.querySelector('.bookmark-icon')?.textContent?.trim() || ''
+                            });
+                        });
+                    }
+                    data.widgets.push(widgetData);
+                    colWidgets.push({ id, collapsed: widgetData.collapsed });
+                });
+                data.layout.push(colWidgets);
+            });
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `hotlaunch-backup-${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Dashboard exported');
+        }
     </script>
 </body>
 </html>
