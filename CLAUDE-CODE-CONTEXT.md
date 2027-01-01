@@ -39,15 +39,19 @@ Key systems:
 - **Widget search/filter** — per-widget input filters bookmarks by text match
 - **Global search** — central search bar filters ALL bookmarks across widgets (Escape to reset)
 - **Collapse/expand** — click title area to toggle, saves state
-- **Widget menus** — dynamically created on first click, includes: Add bookmark, Open all links, Sort bookmarks, Export widget, Display settings, Background, Delete widget
+- **Widget menus** — dynamically created on first click, includes: Add bookmark (or Edit text), Open all links, Sort bookmarks, Export widget, Rename, Background, Delete widget
 - **Bookmark context menus** — right-click any bookmark for: Open, Edit, Change icon, Copy link, Duplicate, Delete (all functional)
 - **Per-widget customization** — each widget supports individual background color, background image (from backgrounds/ folder), and text color. Stored in localStorage key `'hotlaunch-widget-styles'`
 - **Drag and drop** — HTML5 drag API, widgets can be reordered within and across columns
-- **Layout persistence** — `saveLayout()` / `restoreLayout()` serialize widget order and collapse state to localStorage key `'startme-layout'`
+- **Board persistence** — `commit(message, undo)` runs after every content change and saves the whole board (`readBoard()`) to localStorage key `'hotlaunch-board'`. `renderBoard()` puts one back. The HTML stays the source until the first change; `builtInId` notices when the HTML changes later
+- **Two tabs** — `saveBoard()` refuses to overwrite a board that another tab saved first, and reloads it instead
+- **Layout persistence** — `saveLayout()` / `restoreLayout()` keep widget order and collapse state in `'startme-layout'` for pages with no saved board
 - **Theme engine** — `applyTheme(name)` sets CSS custom properties on `:root`, persists to localStorage key `'startme-theme'`
 - **Widget export** — `exportWidget(widget)` serializes bookmarks to JSON, triggers file download
-- **Widget import** — `importWidget(column)` opens file picker for .json, builds new widget via `createWidgetFromData()`
-- **Full dashboard export** — `exportFullDashboard()` exports everything (widgets, layout, theme, styles) as JSON backup
+- **Widget import** — `importWidget(column)` opens file picker for .json, checks it with `cleanWidget()`, builds it with `buildWidget()`
+- **Files are untrusted** — anything from a file goes through `cleanWidget()` / `cleanBoard()` / `cleanHtml()` before it is built
+- **Board dialog** — `showBoardModal()`: page title, backup, restore, browser bookmark import, start empty, back to the HTML
+- **Full dashboard export** — `exportFullDashboard()` exports everything (widgets, layout, theme, styles) as JSON backup, and `restoreBackup()` reads it, including version 2 files
 - **Keyboard shortcuts** — `/` or `Ctrl+K` (search), `Escape` (close/reset), `Ctrl+E` (collapse all), `Ctrl+Shift+E` (export dashboard)
 - **`attachWidgetListeners(widget)`** — reusable function that wires up all event listeners for a widget (collapse, menu, search, context menu). Used for both initial widgets and dynamically imported ones.
 - **Security** — `escapeHtml()`, `escapeAttr()`, `isSafeUrl()` prevent XSS. DOM construction used instead of innerHTML for user data. URL protocol validation blocks `javascript:` URLs.
@@ -96,11 +100,7 @@ The frontend-design skill was applied to this project. The aesthetic direction i
 
 ## What's Next (potential roadmap)
 
-- Add/edit bookmarks directly in the UI (currently requires editing HTML)
-- Add/create new widgets from the UI
 - Custom theme creator (color picker UI instead of editing JS)
 - Additional nav tab pages (currently tabs exist but don't filter content)
-- Bookmark drag-and-drop between widgets (currently only widgets drag, not individual bookmarks)
 - Favicon fetching (when online) instead of letter-based icon placeholders
-- Print/export entire dashboard as a backup
 - Multiple dashboard profiles/pages

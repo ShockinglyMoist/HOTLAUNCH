@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Blocks every web request to another machine. "file:" lets the fonts and backgrounds folders load when this page is opened as a file. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' file: data:; base-uri 'none'; form-action 'none'">
     <title>🔮OPEN SOURCERY🔮 - Start.me</title>
     <style>
         /* ===== LOCAL FONT FACES (SCIF/offline compatible) ===== */
@@ -45,6 +47,9 @@
             --card-shadow-hover: rgba(0, 255, 213, 0.15) 0 0 30px;
             --card-radius: 6px;
             --grid-gap: 19px;
+            --header-bg: rgba(10, 10, 15, 0.9);
+            --input-bg: rgba(35, 35, 40, 0.6);
+            --input-bg-focus: rgba(35, 35, 40, 0.9);
             --header-height: 46px;
             --widget-header-height: 48px;
             --font-display: 'Share Tech Mono', monospace;
@@ -82,7 +87,7 @@
             top: 0;
             z-index: 100;
             height: var(--header-height);
-            background-color: rgba(10, 10, 15, 0.9);
+            background-color: var(--header-bg);
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             border-bottom: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
@@ -131,7 +136,6 @@
             color: #0a0a0f;
             font-weight: bold;
             font-size: 14px;
-            cursor: pointer;
             box-shadow: 0 0 15px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
             transition: all 0.3s;
         }
@@ -148,7 +152,7 @@
         .search-input {
             width: 100%;
             padding: 8px 12px;
-            background-color: rgba(35, 35, 40, 0.6);
+            background-color: var(--input-bg);
             border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
             border-radius: var(--card-radius);
             color: var(--text-primary);
@@ -164,7 +168,7 @@
 
         .search-input:focus {
             outline: none;
-            background-color: rgba(35, 35, 40, 0.9);
+            background-color: var(--input-bg-focus);
             border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
             box-shadow: 0 0 12px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
         }
@@ -326,7 +330,7 @@
             padding: 4px 8px;
             border-radius: var(--card-radius);
             font-size: 16px;
-            opacity: 0;
+            opacity: 0.45;
             transition: all 0.2s;
         }
 
@@ -378,12 +382,6 @@
             background-color: rgba(255, 255, 255, 0.1);
         }
 
-        .widget-menu-item.submenu-toggle::after {
-            content: '▶';
-            float: right;
-            font-size: 11px;
-        }
-
         .widget-body {
             flex: 1;
             padding: 12px;
@@ -393,6 +391,29 @@
 
         .widget.collapsed .widget-body {
             display: none;
+        }
+
+        /* A search looks inside collapsed widgets too, without changing what is saved */
+        .searching .widget.collapsed .widget-body {
+            display: block;
+        }
+
+        .widget.no-match,
+        .widget.off-tab {
+            display: none;
+        }
+
+        /* Lift a widget with an open menu above the widgets below it */
+        .widget.menu-open {
+            z-index: 50;
+        }
+
+        .widget-title-area:focus-visible,
+        .bookmark:focus-visible,
+        .widget-menu-item:focus-visible,
+        .context-menu-item:focus-visible {
+            outline: 2px solid var(--accent-cyan);
+            outline-offset: -2px;
         }
 
         /* ===== BOOKMARK STYLES ===== */
@@ -469,6 +490,14 @@
             margin: 0;
         }
 
+        .text-widget-body p + p {
+            margin-top: 12px;
+        }
+
+        .text-widget-body a {
+            color: inherit;
+        }
+
         /* ===== SEARCH BAR ===== */
         .central-search {
             width: 100%;
@@ -479,7 +508,7 @@
         .search-bar-input {
             width: 100%;
             padding: 12px 16px;
-            background-color: rgba(35, 35, 40, 0.5);
+            background-color: var(--input-bg);
             border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
             border-radius: 8px;
             color: var(--text-primary);
@@ -496,7 +525,7 @@
 
         .search-bar-input:focus {
             outline: none;
-            background-color: rgba(35, 35, 40, 0.8);
+            background-color: var(--input-bg-focus);
             border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.6);
             box-shadow: 0 0 20px rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.25);
         }
@@ -635,6 +664,7 @@
 
         .modal-field input[type="text"],
         .modal-field input[type="url"],
+        .modal-field textarea,
         .modal-field select {
             width: 100%;
             padding: 8px 10px;
@@ -646,7 +676,52 @@
             font-family: var(--font-body);
         }
 
+        .modal-field textarea {
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .modal-field select option {
+            background-color: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .modal-text {
+            color: var(--text-muted);
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .modal-hint {
+            color: var(--text-muted);
+            font-size: 12px;
+            line-height: 1.4;
+            margin-top: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .modal-list {
+            max-height: 40vh;
+            overflow-y: auto;
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+
+        .modal-list label {
+            display: block;
+            padding: 4px 0;
+            cursor: pointer;
+        }
+
+        .board-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
         .modal-field input:focus,
+        .modal-field textarea:focus,
         .modal-field select:focus {
             outline: none;
             border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.5);
@@ -688,6 +763,12 @@
             cursor: pointer;
             border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
             transition: all 0.2s;
+            background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.05);
+            color: var(--text-primary);
+        }
+
+        .modal-btn:hover {
+            background: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.2);
         }
 
         .modal-btn-cancel {
@@ -744,7 +825,19 @@
             font-family: var(--font-display);
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
             z-index: 600;
-            animation: toastIn 0.3s ease, toastOut 0.3s ease 2.2s forwards;
+            animation: toastIn 0.3s ease, toastOut 0.3s ease var(--toast-time, 2.2s) forwards;
+            max-width: min(440px, calc(100vw - 48px));
+        }
+
+        .toast-undo {
+            margin-left: 12px;
+            padding: 2px 10px;
+            background: none;
+            border: 1px solid currentColor;
+            border-radius: var(--card-radius);
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
         }
 
         @keyframes toastIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
@@ -771,6 +864,14 @@
             transform: scale(0.98);
         }
 
+        .bookmark.dragging {
+            opacity: 0.4;
+        }
+
+        .bookmark.drag-over {
+            box-shadow: 0 -2px 0 rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.6);
+        }
+
         .widget.drag-over {
             border-top: 2px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.6);
         }
@@ -781,7 +882,14 @@
         }
 
         /* ===== COLUMN IMPORT BUTTON ===== */
+        .column-actions {
+            display: flex;
+            gap: 8px;
+        }
+
         .column-import-btn {
+            flex: 1;
+            font-family: var(--font-body);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -791,15 +899,30 @@
             background-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.03);
             border: 1px dashed rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.15);
             border-radius: var(--card-radius);
-            color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
+            color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.7);
             cursor: pointer;
             font-size: 13px;
             transition: all 0.2s;
         }
 
+        .empty-add {
+            width: 100%;
+            display: none;
+        }
+
+        .widget .empty-add,
+        .widget .empty-add:hover {
+            color: var(--text-primary);
+            border-color: currentColor;
+        }
+
+        .widget.empty .empty-add {
+            display: flex;
+        }
+
         .column-import-btn:hover {
             background-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.08);
-            color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.7);
+            color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 1);
             border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.4);
         }
 
@@ -845,6 +968,10 @@
             transition: all 0.2s;
         }
 
+        .board-btn {
+            white-space: nowrap;
+        }
+
         .theme-picker:hover {
             border-color: rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.6);
         }
@@ -852,6 +979,50 @@
         .theme-picker option {
             background-color: var(--bg-card);
             color: var(--text-primary);
+        }
+
+        /* ===== FIRST VISIT ===== */
+        .welcome {
+            max-width: 720px;
+            margin: 0 auto 24px;
+            padding: 14px 18px;
+            background-color: var(--bg-card);
+            border: 1px solid rgba(var(--accent-r), var(--accent-g), var(--accent-b), 0.3);
+            border-radius: var(--card-radius);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .welcome p {
+            margin-bottom: 10px;
+        }
+
+        /* ===== SMALL SCREENS ===== */
+        @media (max-width: 1000px) {
+            .header {
+                height: auto;
+                min-height: var(--header-height);
+                flex-wrap: wrap;
+                padding: 8px 16px;
+                gap: 8px 12px;
+            }
+
+            .header-left {
+                min-width: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .widget {
+                animation: none;
+                opacity: 1;
+            }
         }
     </style>
 </head>
@@ -868,12 +1039,13 @@
                 type="text"
                 class="search-input"
                 id="bookmarkSearch"
+                aria-label="Search bookmarks"
                 placeholder="Search bookmarks..."
             >
         </div>
 
         <div class="theme-picker-wrapper">
-            <select id="themePicker" class="theme-picker" title="Select theme">
+            <select id="themePicker" class="theme-picker" title="Select theme" aria-label="Theme">
                 <option value="cyberpunk">⚡ Cyberpunk</option>
                 <option value="classic-dark">🌑 Classic Dark</option>
                 <option value="hacker-green">💚 Matrix</option>
@@ -883,6 +1055,8 @@
                 <option value="hotdog-stand">🌭 Hot Dog Stand</option>
             </select>
         </div>
+
+        <button class="theme-picker board-btn" id="boardBtn" title="Backup, restore, import and page title">⚙ Board</button>
 
         <div class="nav-tabs">
             <button class="nav-tab active" data-tab="all">All</button>
@@ -898,7 +1072,8 @@
                 type="text"
                 class="search-bar-input"
                 id="googleSearch"
-                placeholder="🔍 Search the web..."
+                aria-label="Search all bookmarks"
+                placeholder="🔍 Search all bookmarks..."
             >
         </div>
 
@@ -1781,14 +1956,63 @@
     </div>
 
     <script>
+        // ===== BROWSER STORAGE =====
+        // The first three keys predate the saved board and keep their names so old settings still load.
+        const STORE = {
+            layout: 'startme-layout',
+            theme: 'startme-theme',
+            styles: 'hotlaunch-widget-styles',
+            board: 'hotlaunch-board',
+            lastBackup: 'hotlaunch-last-backup',
+            welcomed: 'hotlaunch-welcomed'
+        };
+        const NOT_SAVING = 'This browser is not saving changes. Use Board > Save backup before you close the page.';
+        let storageWarned = false;
+
+        function storeGet(key) {
+            try { return localStorage.getItem(key); } catch(e) { return null; }
+        }
+        // Returns false when storage is blocked or full
+        function storeSet(key, value) {
+            try { localStorage.setItem(key, value); return true; } catch(e) { return false; }
+        }
+        // For changes that have no message of their own, like a move or a theme. Said once.
+        function warnIfNotSaved(saved) {
+            if (saved || storageWarned) return;
+            storageWarned = true;
+            showToast(NOT_SAVING, null, 9000);
+        }
+        function storeRemove(key) {
+            try { localStorage.removeItem(key); } catch(e) { /* localStorage not available */ }
+        }
+        function parseJson(text) {
+            try { return JSON.parse(text); } catch(e) { return null; }
+        }
+
         // ===== UTILITY: TOAST NOTIFICATION =====
-        function showToast(msg) {
+        // Pass undo to add an Undo button, for anything that removes or replaces content.
+        function showToast(msg, undo, duration) {
+            document.querySelectorAll('.toast').forEach(t => t.remove());
             const t = document.createElement('div');
             t.className = 'toast';
             t.setAttribute('role', 'alert');
             t.textContent = msg;
+            const ms = duration || (undo ? 9000 : 2500);
+            t.style.setProperty('--toast-time', (ms - 300) + 'ms');
+            if (undo) {
+                const btn = document.createElement('button');
+                btn.className = 'toast-undo';
+                btn.textContent = 'Undo';
+                btn.addEventListener('click', () => { t.remove(); undo(); });
+                t.appendChild(btn);
+            }
             document.body.appendChild(t);
-            setTimeout(() => t.remove(), 2600);
+            setTimeout(() => t.remove(), ms);
+        }
+
+        // Undo puts the whole board back, so it must go as soon as anything else changes
+        function dropUndo() {
+            document.querySelector('.toast-undo')?.parentElement.remove();
         }
 
         // ===== UTILITY: ESCAPE HTML (XSS prevention) =====
@@ -1798,109 +2022,285 @@
             return div.innerHTML;
         }
         function escapeAttr(str) {
-            return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
+
+        // ===== UTILITY: ADDRESSES, COLORS AND IMAGE PATHS =====
         function isSafeUrl(url) {
             try {
                 const u = new URL(url, window.location.href);
-                return ['http:', 'https:', 'ftp:', 'file:'].includes(u.protocol);
+                return ['http:', 'https:', 'ftp:', 'file:', 'mailto:'].includes(u.protocol);
             } catch { return false; }
         }
 
+        // Turn what people type into a working address: "wiki.local", "\\server\share", "C:\docs\a.pdf"
+        function normalizeUrl(typed) {
+            const v = typed.trim();
+            const asPath = p => encodeURI(p.replace(/\\/g, '/')).replace(/#/g, '%23').replace(/\?/g, '%3F');
+            if (v.startsWith('\\\\')) return 'file:' + asPath(v);
+            if (/^[a-z]:[\\/]/i.test(v)) return 'file:///' + asPath(v);
+            if (/^[^\s/:]+:\d+([/?#]|$)/.test(v)) return 'http://' + v; // host:8080
+            if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return v;
+            if (!v || /^(\.{0,2}\/|[#?])/.test(v)) return v; // starts with /, ./ or ../
+            return 'http://' + v;
+        }
+
+        // Widget backgrounds must sit next to the page. "//host/x.png" would reach out to another
+        // machine, and on Windows a file page would send it the user's sign-in.
+        function safeImagePath(path) {
+            const p = String(path || '').trim().replace(/\\/g, '/');
+            if (!p || p.includes('//') || /[:"'<>\u0000-\u001f]/.test(p)) return '';
+            return p;
+        }
+        function imagePathToCss(path) {
+            const encoded = encodeURI(path).replace(/[#?()]/g, c => '%' + c.charCodeAt(0).toString(16));
+            return `url("${encoded}")`;
+        }
+
+        function setIconColor(icon, value, name) {
+            icon.style.background = value || '';
+            if (icon.style.background) return;
+            const hue = Array.from(name || '').reduce((sum, c) => (sum * 31 + c.codePointAt(0)) % 360, 7);
+            icon.style.background = `hsl(${hue}, 70%, 45%)`;
+        }
+
+        // For icon colors from files: a color, a gradient, or a picture next to the page
+        function safeIconColor(value) {
+            const picture = /^url\("?([^"()]+)"?\)([^()]*)$/i.exec(value);
+            const rest = picture ? picture[2] : value;
+            if (/url|image|src|element|cross-fade|\\/i.test(rest)) return '';
+            if (!picture) return value;
+            const path = safeImagePath(picture[1]);
+            return path ? `url("${path}")${rest}` : '';
+        }
+
+        function toHexColor(color) {
+            const m = /rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(color || '');
+            if (!m) return /^#[0-9a-f]{6}$/i.test(color || '') ? color : '';
+            return '#' + m.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('');
+        }
+
+        function initialsOf(name) {
+            return name.split(/\s+/).filter(Boolean).map(w => Array.from(w)[0]).slice(0, 2).join('').toUpperCase();
+        }
+
+        // ===== UTILITY: CLEAN HTML FROM FILES =====
+        // Copies only plain formatting into new nodes. Everything else in a text widget from a file is dropped.
+        function cleanHtml(html) {
+            const allowed = ['P', 'BR', 'DIV', 'SPAN', 'STRONG', 'B', 'EM', 'I', 'U', 'UL', 'OL', 'LI', 'CODE', 'A'];
+            const dropped = ['SCRIPT', 'STYLE', 'TEMPLATE', 'NOSCRIPT', 'IFRAME', 'OBJECT', 'TEXTAREA', 'TITLE', 'SVG', 'MATH'];
+            const copy = (from, to) => from.childNodes.forEach(node => {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    to.appendChild(document.createTextNode(node.data));
+                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                    const tag = node.tagName.toUpperCase();
+                    if (dropped.includes(tag)) return;
+                    if (!allowed.includes(tag)) { copy(node, to); return; }
+                    const el = document.createElement(tag);
+                    if (['warning-prefix', 'warning-text'].includes(node.className)) el.className = node.className;
+                    if (tag === 'A' && isSafeUrl(node.getAttribute('href') || '')) {
+                        el.href = node.getAttribute('href');
+                        el.target = '_blank';
+                        el.rel = 'noopener noreferrer';
+                    }
+                    copy(node, el);
+                    to.appendChild(el);
+                }
+            });
+            const box = document.createElement('div');
+            copy(new DOMParser().parseFromString(String(html || ''), 'text/html').body, box);
+            return box.innerHTML;
+        }
+
+        // ===== TEXT WIDGETS: what the editor shows, and back =====
+        function htmlToText(root) {
+            let out = '';
+            const walk = node => node.childNodes.forEach(n => {
+                if (n.nodeType === Node.TEXT_NODE) { out += n.data.replace(/\s+/g, ' '); return; }
+                if (n.nodeType !== Node.ELEMENT_NODE) return;
+                const tag = n.tagName;
+                if (tag === 'BR') { out += '\n'; return; }
+                const bold = tag === 'STRONG' || tag === 'B' || n.className === 'warning-prefix';
+                if (bold) out += '**';
+                if (tag === 'A') out += '[';
+                if (tag === 'LI') out += '\n- ';
+                const from = out.length;
+                walk(n);
+                if (tag === 'A') {
+                    const href = (n.getAttribute('href') || '').replace(/[()*\s]/g, c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0'));
+                    out = `${out.slice(0, from)}${out.slice(from).replace(/\]/g, '\\]')}](${href})`;
+                }
+                if (bold) out += '**';
+                if (tag === 'P' || tag === 'DIV' || tag === 'UL' || tag === 'OL') out += '\n\n';
+            });
+            walk(root);
+            return out.replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+        }
+        function textToHtml(text) {
+            const bold = html => html.replace(/\*\*(\S(?:[^*]*\S)?)\*\*/g, '<strong>$1</strong>');
+            return text.replace(/\r|\u0000/g, '').trim().split(/\n{2,}/).filter(Boolean).map(par => {
+                // Links are set aside while bold is applied, so stars in an address are left alone
+                const links = [];
+                const marked = par.replace(/\[((?:\\\]|[^\]\n])+)\]\(([^)\s]+)\)/g, (all, label, typed) => {
+                    const href = normalizeUrl(typed);
+                    if (!isSafeUrl(href)) return all;
+                    links.push(`<a href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">${bold(escapeHtml(label.replace(/\\\]/g, ']')))}</a>`);
+                    return `\u0000${links.length - 1}\u0000`;
+                });
+                const html = bold(escapeHtml(marked)).replace(/\n/g, '<br>').replace(/\u0000(\d+)\u0000/g, (all, i) => links[i]);
+                return `<p>${html}</p>`;
+            }).join('');
+        }
+
         // ===== UTILITY: MODAL DIALOG =====
+        let boardChangedElsewhere = false;
+
         function showModal(html) {
+            dropUndo();
+            closeMenus();
             const overlay = document.createElement('div');
             overlay.className = 'modal-overlay';
             overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${html}</div>`;
-            overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) overlay.remove();
+            const heading = overlay.querySelector('h3');
+            if (heading) overlay.firstChild.setAttribute('aria-label', heading.textContent);
+            overlay.querySelectorAll('.modal-field').forEach(field => {
+                const label = field.querySelector('label');
+                const input = field.querySelector('input, textarea, select');
+                if (label && input && input.id && !label.htmlFor) label.htmlFor = input.id;
+            });
+            overlay.addEventListener('mousedown', (e) => {
+                if (e.target === overlay) closeModal(overlay);
+            });
+            overlay.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') {
+                    const primary = overlay.querySelector('.modal-btn-primary');
+                    if (primary) { e.preventDefault(); primary.click(); }
+                }
             });
             document.body.appendChild(overlay);
-            const firstInput = overlay.querySelector('input');
-            if (firstInput) firstInput.focus();
+            const first = overlay.querySelector('input, textarea') || overlay.querySelector('button');
+            if (first) first.focus();
             return overlay;
         }
 
         function closeModal(el) {
             const overlay = el.closest('.modal-overlay');
             if (overlay) overlay.remove();
+            if (boardChangedElsewhere) reloadBoardFromStorage();
         }
 
-        // ===== SEARCH BAR (offline-safe) =====
-        const googleSearchInput = document.getElementById('googleSearch');
-        if (googleSearchInput) {
-            googleSearchInput.setAttribute('placeholder', '\uD83D\uDD0D Search bookmarks globally...');
-            googleSearchInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    const query = googleSearchInput.value.trim();
-                    if (query) {
-                        // Global bookmark search — highlight matching bookmarks across all widgets
-                        const allBookmarks = document.querySelectorAll('.bookmark');
-                        const lq = query.toLowerCase();
-                        let matchCount = 0;
-                        allBookmarks.forEach(b => {
-                            const text = (b.getAttribute('data-name') || '') + ' ' + b.textContent;
-                            const match = text.toLowerCase().includes(lq);
-                            b.style.display = match ? '' : 'none';
-                            if (match) matchCount++;
-                        });
-                        // Expand all widgets so matches are visible
-                        document.querySelectorAll('.widget.collapsed').forEach(w => w.classList.remove('collapsed'));
-                        showToast(`${matchCount} bookmark(s) found — press Escape to clear`);
-                    }
-                }
+        function confirmModal(title, message, button, onConfirm) {
+            const overlay = showModal(`
+                <h3>${escapeHtml(title)}</h3>
+                <p class="modal-text">${escapeHtml(message)}</p>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
+                    <button class="modal-btn modal-btn-danger" id="confirm-yes">${escapeHtml(button)}</button>
+                </div>
+            `);
+            overlay.querySelector('#confirm-yes').addEventListener('click', () => {
+                closeModal(overlay);
+                onConfirm();
             });
         }
 
-        // ===== BOOKMARK FILTERING =====
-        const bookmarkSearchInput = document.getElementById('bookmarkSearch');
-        if (bookmarkSearchInput) {
-            bookmarkSearchInput.addEventListener('input', (e) => {
-                const searchTerm = e.target.value.toLowerCase().trim();
-                const bookmarks = document.querySelectorAll('.bookmark');
-
-                bookmarks.forEach((bookmark) => {
-                    const name = bookmark.getAttribute('data-name') || '';
-                    const text = bookmark.textContent.toLowerCase();
-                    const matches = name.toLowerCase().includes(searchTerm) || text.includes(searchTerm);
-                    bookmark.style.display = matches ? '' : 'none';
-                });
-            });
+        // ===== UTILITY: FILES AND CLIPBOARD =====
+        function downloadFile(name, data) {
+            const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
         }
 
-        // ===== WIDGET SEARCH/FILTER =====
-        document.querySelectorAll('.widget').forEach((widget) => {
-            const searchInput = widget.querySelector('.widget-search-input');
-            const clearBtn = widget.querySelector('.search-clear-btn');
-            const bookmarks = widget.querySelectorAll('.bookmark');
+        function pickFile(accept, onText) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = accept;
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                if (file.size > 20 * 1024 * 1024) { showToast('That file is too large to be a bookmark file.'); return; }
+                const reader = new FileReader();
+                reader.onload = () => onText(String(reader.result), file.name);
+                reader.onerror = () => showToast('That file could not be read.');
+                reader.readAsText(file);
+            };
+            input.click();
+        }
 
-            if (searchInput) {
-                searchInput.addEventListener('input', (e) => {
-                    const searchTerm = e.target.value.toLowerCase().trim();
-                    clearBtn.style.display = searchTerm ? 'block' : 'none';
+        // navigator.clipboard only exists on https and local pages, so plain http intranets need the older way
+        function copyText(text) {
+            const fallback = () => {
+                const area = document.createElement('textarea');
+                area.value = text;
+                area.style.cssText = 'position:fixed;top:0;opacity:0;';
+                document.body.appendChild(area);
+                area.select();
+                let ok = false;
+                try { ok = document.execCommand('copy'); } catch(e) { /* not supported */ }
+                area.remove();
+                if (ok) { showToast('Link copied'); return; }
+                const overlay = showModal(`
+                    <h3>Copy this link</h3>
+                    <div class="modal-field"><label>Press Ctrl+C</label><input type="text" id="copy-link" readonly value="${escapeAttr(text)}"></div>
+                    <div class="modal-actions"><button class="modal-btn modal-btn-primary" onclick="closeModal(this)">Done</button></div>
+                `);
+                overlay.querySelector('#copy-link').select();
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => showToast('Link copied'), fallback);
+            } else {
+                fallback();
+            }
+        }
 
-                    bookmarks.forEach((bookmark) => {
-                        const name = bookmark.getAttribute('data-name') || '';
-                        const text = bookmark.textContent.toLowerCase();
-                        const matches = name.toLowerCase().includes(searchTerm) || text.includes(searchTerm);
-                        bookmark.style.display = matches ? '' : 'none';
-                    });
+        // ===== SEARCH AND FILTERS =====
+        // Every filter goes through here, so the two search boxes, widget filters and tabs cannot undo each other.
+        const headerSearch = document.getElementById('bookmarkSearch');
+        const centralSearch = document.getElementById('googleSearch');
+
+        function matchesText(el, term) {
+            const url = el.getAttribute('href') || '';
+            return `${el.getAttribute('data-name') || ''} ${el.textContent} ${url}`.toLowerCase().includes(term);
+        }
+
+        function applyFilters() {
+            const term = (headerSearch.value.trim() || centralSearch.value.trim()).toLowerCase();
+            let found = 0;
+            document.body.classList.toggle('searching', !!term);
+            document.querySelectorAll('.widget').forEach(widget => {
+                const own = (widget.querySelector('.widget-search-input')?.value || '').toLowerCase().trim();
+                let inWidget = 0;
+                widget.querySelectorAll('.bookmark').forEach(b => {
+                    const match = (!term || matchesText(b, term)) && (!own || matchesText(b, own));
+                    b.classList.toggle('hidden', !match);
+                    if (match) inWidget++;
                 });
+                const text = widget.querySelector('.text-widget-body');
+                const textMatch = text && text.textContent.toLowerCase().includes(term);
+                widget.classList.toggle('no-match', !!term && !inWidget && !textMatch);
+                found += inWidget;
+            });
+            return found;
+        }
 
-                if (clearBtn) {
-                    clearBtn.addEventListener('click', () => {
-                        searchInput.value = '';
-                        clearBtn.style.display = 'none';
-                        bookmarks.forEach((bookmark) => {
-                            bookmark.style.display = '';
-                        });
-                        searchInput.focus();
-                    });
-                }
+        function clearSearch() {
+            headerSearch.value = '';
+            centralSearch.value = '';
+            applyFilters();
+        }
+
+        headerSearch.addEventListener('input', () => { centralSearch.value = ''; applyFilters(); });
+        centralSearch.addEventListener('input', () => { headerSearch.value = ''; applyFilters(); });
+        centralSearch.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && centralSearch.value.trim()) {
+                showToast(`${applyFilters()} bookmark(s) found. Press Escape to clear.`);
             }
         });
-
-        // (Collapse/expand, menu, and context menu listeners are handled by attachWidgetListeners below)
 
         // ===== NAV TABS =====
         const tabWidgetMap = {
@@ -1908,63 +2308,92 @@
             'ctf': ['ctf', 'navigation'],
             'learn': ['podcasts', 'books', 'training', 'startme']
         };
-        document.querySelectorAll('.nav-tab').forEach((tab) => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                const tabName = tab.dataset.tab;
-                const allowed = tabWidgetMap[tabName];
-                document.querySelectorAll('.widget').forEach(w => {
-                    if (!allowed) {
-                        w.style.display = '';
-                    } else {
-                        const widgetId = (w.dataset.widget || '').toLowerCase();
-                        w.style.display = allowed.some(a => widgetId.includes(a)) ? '' : 'none';
-                    }
-                });
-            });
-        });
 
-        // ===== MAKE ALL WIDGETS DRAGGABLE =====
-        document.querySelectorAll('.widget').forEach(w => {
-            w.setAttribute('draggable', 'true');
+        function inTab(widget, tabName) {
+            const allowed = tabWidgetMap[tabName];
+            return !allowed || allowed.some(a => (widget.dataset.widget || '').toLowerCase().includes(a));
+        }
+
+        function selectTab(tabName) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
+            document.querySelectorAll('.widget').forEach(w => w.classList.toggle('off-tab', !inTab(w, tabName)));
+        }
+
+        // A tab that no widget belongs to would open an empty page, so it is hidden
+        function updateTabs() {
+            const widgets = Array.from(document.querySelectorAll('.widget'));
+            const tabs = Array.from(document.querySelectorAll('.nav-tab'));
+            tabs.forEach(t => t.classList.toggle('hidden', t.dataset.tab !== 'all' && !widgets.some(w => inTab(w, t.dataset.tab))));
+            const usable = tabs.filter(t => !t.classList.contains('hidden'));
+            document.querySelector('.nav-tabs').classList.toggle('hidden', usable.length < 2);
+            const active = usable.find(t => t.classList.contains('active'));
+            selectTab(active ? active.dataset.tab : 'all');
+        }
+
+        document.querySelectorAll('.nav-tab').forEach((tab) => {
+            tab.addEventListener('click', () => selectTab(tab.dataset.tab));
         });
 
         // ===== DRAG AND DROP =====
         let draggedWidget = null;
+        let draggedBookmark = null;
+        let droppedBookmark = false;
 
-        document.addEventListener('dragstart', (e) => {
-            const widget = e.target.closest('.widget');
-            if (!widget) return;
-            draggedWidget = widget;
-            widget.classList.add('dragging');
-            e.dataTransfer.effectAllowed = 'move';
-            setTimeout(() => widget.style.opacity = '0.4', 0);
-        });
-
-        document.addEventListener('dragend', (e) => {
-            if (draggedWidget) {
-                draggedWidget.classList.remove('dragging');
-                draggedWidget.style.opacity = '';
-            }
+        function clearDragMarks() {
             document.querySelectorAll('.drag-over, .drag-over-column').forEach(el => {
                 el.classList.remove('drag-over', 'drag-over-column');
             });
-            draggedWidget = null;
-            saveLayout();
+        }
+
+        document.addEventListener('dragstart', (e) => {
+            const from = e.target.nodeType === Node.ELEMENT_NODE ? e.target : e.target.parentElement;
+            const bookmark = from && from.closest('.bookmark');
+            const widget = from && from.closest('.widget');
+            if (!widget) return;
+            if (bookmark) {
+                draggedBookmark = bookmark;
+                droppedBookmark = false;
+                bookmark.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'all';
+                return;
+            }
+            draggedWidget = widget;
+            widget.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', ''); // Firefox needs data to start a drag
+            setTimeout(() => widget.style.opacity = '0.4', 0);
+        });
+
+        document.addEventListener('dragend', () => {
+            clearDragMarks();
+            if (draggedWidget) {
+                draggedWidget.classList.remove('dragging');
+                // After the 0.4 set just after dragstart, even when the drag was very short
+                const widget = draggedWidget;
+                setTimeout(() => widget.style.opacity = '', 0);
+                draggedWidget = null;
+                saveLayout();
+            }
+            if (draggedBookmark) {
+                draggedBookmark.classList.remove('dragging');
+                draggedBookmark = null;
+                if (droppedBookmark) commit();
+            }
+            if (boardChangedElsewhere) reloadBoardFromStorage();
         });
 
         document.addEventListener('dragover', (e) => {
+            if (e.target.closest?.('input, textarea')) return;
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
-
-            const target = e.target.closest('.widget');
-            const column = e.target.closest('.column');
-
-            document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-            document.querySelectorAll('.drag-over-column').forEach(el => el.classList.remove('drag-over-column'));
-
-            if (target && target !== draggedWidget) {
+            clearDragMarks();
+            const target = e.target.closest?.('.widget');
+            const column = e.target.closest?.('.column');
+            if (draggedBookmark) {
+                const over = e.target.closest?.('.bookmark');
+                if (over && over !== draggedBookmark) over.classList.add('drag-over');
+                else if (!over && target?.querySelector('.bookmarks-list')) target.classList.add('drag-over');
+            } else if (target && target !== draggedWidget) {
                 target.classList.add('drag-over');
             } else if (column && !target) {
                 column.classList.add('drag-over-column');
@@ -1972,161 +2401,106 @@
         });
 
         document.addEventListener('drop', (e) => {
+            if (e.target.closest?.('input, textarea')) return;
             e.preventDefault();
-            if (!draggedWidget) return;
+            clearDragMarks();
+            const targetWidget = e.target.closest?.('.widget');
+            const targetColumn = e.target.closest?.('.column');
+            const placeBeside = (moved, target) => {
+                const rect = target.getBoundingClientRect();
+                target.parentNode.insertBefore(moved, e.clientY < rect.top + rect.height / 2 ? target : target.nextSibling);
+            };
 
-            const targetWidget = e.target.closest('.widget');
-            const targetColumn = e.target.closest('.column');
-
-            if (targetWidget && targetWidget !== draggedWidget) {
-                const rect = targetWidget.getBoundingClientRect();
-                const midY = rect.top + rect.height / 2;
-                if (e.clientY < midY) {
-                    targetWidget.parentNode.insertBefore(draggedWidget, targetWidget);
-                } else {
-                    targetWidget.parentNode.insertBefore(draggedWidget, targetWidget.nextSibling);
-                }
-            } else if (targetColumn && !targetWidget) {
-                targetColumn.appendChild(draggedWidget);
+            if (draggedBookmark) {
+                const over = e.target.closest?.('.bookmark');
+                const list = targetWidget?.querySelector('.bookmarks-list');
+                if (over && over !== draggedBookmark) placeBeside(draggedBookmark, over);
+                else if (!over && list) list.appendChild(draggedBookmark);
+                else return;
+                droppedBookmark = true;
+            } else if (draggedWidget) {
+                if (targetWidget && targetWidget !== draggedWidget) placeBeside(draggedWidget, targetWidget);
+                else if (targetColumn && !targetWidget) addToColumn(targetColumn, draggedWidget);
             }
-
-            document.querySelectorAll('.drag-over, .drag-over-column').forEach(el => {
-                el.classList.remove('drag-over', 'drag-over-column');
-            });
         });
 
-        // ===== SAVE/RESTORE LAYOUT =====
-        function getWidgetId(widget) {
+        // ===== READ THE BOARD FROM THE PAGE =====
+        // One shape is used for the saved board, the backup file and undo.
+        function getWidgetTitle(widget) {
             return widget.querySelector('.widget-title')?.textContent?.trim() || '';
         }
 
-        function saveLayout() {
-            const layout = [];
-            document.querySelectorAll('.column').forEach((col, colIndex) => {
-                const widgets = [];
-                col.querySelectorAll('.widget').forEach(w => {
-                    widgets.push({
-                        id: getWidgetId(w),
-                        collapsed: w.classList.contains('collapsed')
-                    });
-                });
-                layout.push(widgets);
-            });
-            try {
-                localStorage.setItem('startme-layout', JSON.stringify(layout));
-            } catch(e) { /* localStorage not available */ }
+        // A widget's id is its first title. It stays the same when the widget is renamed.
+        function getWidgetId(widget) {
+            return widget.dataset.key || getWidgetTitle(widget);
         }
 
-        function restoreLayout() {
-            let layout;
-            try {
-                layout = JSON.parse(localStorage.getItem('startme-layout'));
-            } catch(e) { return; }
-            if (!layout || !Array.isArray(layout)) return;
-
-            const columns = document.querySelectorAll('.column');
-            const allWidgets = {};
-            document.querySelectorAll('.widget').forEach(w => {
-                allWidgets[getWidgetId(w)] = w;
-            });
-
-            layout.forEach((colWidgets, colIndex) => {
-                if (!columns[colIndex]) return;
-                colWidgets.forEach(item => {
-                    const widget = allWidgets[item.id];
-                    if (widget) {
-                        columns[colIndex].appendChild(widget);
-                        if (item.collapsed) widget.classList.add('collapsed');
-                        else widget.classList.remove('collapsed');
-                    }
-                });
-            });
+        function uniqueWidgetId(wanted, except) {
+            const taken = new Set(Array.from(document.querySelectorAll('.widget')).filter(w => w !== except).map(w => w.dataset.key));
+            let id = wanted;
+            for (let n = 2; taken.has(id); n++) id = `${wanted} #${n}`;
+            return id;
         }
 
-        restoreLayout();
-
-        // ===== PER-WIDGET CUSTOMIZATION STORAGE =====
-        function loadWidgetStyles() {
-            try { return JSON.parse(localStorage.getItem('hotlaunch-widget-styles')) || {}; } catch(e) { return {}; }
-        }
-        function saveWidgetStyles(styles) {
-            try { localStorage.setItem('hotlaunch-widget-styles', JSON.stringify(styles)); } catch(e) {}
-        }
-        function applyWidgetStyle(widget) {
-            const id = getWidgetId(widget);
-            const styles = loadWidgetStyles();
-            const s = styles[id];
-            if (!s) return;
-            if (s.bgColor) widget.style.backgroundColor = s.bgColor;
-            if (s.bgImage && /^[a-zA-Z0-9_.\/\- ]+$/.test(s.bgImage)) {
-                widget.style.backgroundImage = `url('${s.bgImage}')`;
-                widget.style.backgroundSize = 'cover';
-                widget.style.backgroundPosition = 'center';
-                widget.setAttribute('data-bg-image', '1');
-            }
-            if (s.textColor && /^#[0-9a-fA-F]{3,8}$/.test(s.textColor)) {
-                widget.style.color = s.textColor;
-                widget.querySelectorAll('.widget-title, .bookmark-link').forEach(el => el.style.color = s.textColor);
-            }
-        }
-
-        // ===== EXPORT WIDGET =====
-        function exportWidget(widget) {
-            const title = getWidgetId(widget);
-            const bookmarks = [];
-            widget.querySelectorAll('.bookmark').forEach(b => {
-                bookmarks.push({
-                    title: b.querySelector('.bookmark-link')?.textContent?.trim() || '',
-                    url: b.href || '',
-                    iconColor: b.querySelector('.bookmark-icon')?.style?.background || '',
-                    iconText: b.querySelector('.bookmark-icon')?.textContent?.trim() || ''
-                });
-            });
-            const data = { name: title, bookmarks, exportedAt: new Date().toISOString(), version: 2 };
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = title.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json';
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast(`Exported "${title}"`);
-        }
-
-        // ===== IMPORT WIDGET =====
-        function importWidget(column) {
-            const input = document.createElement('input');
-            input.type = 'file';
-            input.accept = '.json';
-            input.onchange = (e) => {
-                const file = e.target.files[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    try {
-                        const data = JSON.parse(ev.target.result);
-                        if (!data.name || !data.bookmarks) {
-                            showToast('Invalid widget file format.');
-                            return;
-                        }
-                        createWidgetFromData(data, column);
-                        saveLayout();
-                        showToast(`Imported "${data.name}"`);
-                    } catch(err) {
-                        showToast('Failed to parse widget file.');
-                    }
-                };
-                reader.readAsText(file);
+        function readBookmark(b) {
+            const icon = b.querySelector('.bookmark-icon');
+            return {
+                title: b.querySelector('.bookmark-link')?.textContent?.trim() || '',
+                url: b.getAttribute('href') || '',
+                iconColor: icon?.style?.background || '',
+                iconText: icon?.textContent?.trim() || ''
             };
-            input.click();
         }
 
-        function createWidgetFromData(data, column) {
+        function readWidget(widget) {
+            const text = widget.querySelector('.text-widget-body');
+            const data = { id: getWidgetId(widget), title: getWidgetTitle(widget), isText: !!text };
+            if (text) data.html = text.innerHTML;
+            else data.bookmarks = Array.from(widget.querySelectorAll('.bookmark')).map(readBookmark);
+            return data;
+        }
+
+        function readBoard() {
+            const board = { version: 3, pageTitle: customPageTitle, widgets: [] };
+            document.querySelectorAll('.column').forEach((col, column) => {
+                col.querySelectorAll('.widget').forEach(w => board.widgets.push({
+                    ...readWidget(w),
+                    column,
+                    collapsed: w.classList.contains('collapsed'),
+                    tag: w.dataset.widget || ''
+                }));
+            });
+            return board;
+        }
+
+        // ===== BUILD WIDGETS =====
+        function buildBookmark(data) {
+            const a = document.createElement('a');
+            a.setAttribute('href', data.url || '#');
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = 'bookmark';
+            a.setAttribute('data-name', data.title);
+            const icon = document.createElement('div');
+            icon.className = 'bookmark-icon';
+            icon.textContent = data.iconText || initialsOf(data.title);
+            setIconColor(icon, data.iconColor, data.title);
+            const span = document.createElement('span');
+            span.className = 'bookmark-link';
+            span.textContent = data.title;
+            a.append(icon, span);
+            attachBookmarkContextMenu(a);
+            return a;
+        }
+
+        function buildWidget(data) {
             const widget = document.createElement('div');
             widget.className = 'widget';
-            widget.setAttribute('draggable', 'true');
+            widget.dataset.key = uniqueWidgetId(data.id || data.title);
+            if (data.tag) widget.dataset.widget = data.tag;
+            if (data.collapsed) widget.classList.add('collapsed');
 
-            // Build structure safely — no innerHTML with user data
+            // Build structure safely: no innerHTML with names or addresses
             widget.innerHTML = `
                 <div class="widget-header">
                     <div class="widget-title-area">
@@ -2137,143 +2511,420 @@
                         <button class="widget-menu-btn" title="Menu">\u22EE</button>
                     </div>
                 </div>
-                <div class="widget-body">
+                <div class="widget-body">${data.isText ? '<div class="text-widget-body"></div>' : `
                     <div class="widget-search-wrapper">
                         <input type="text" class="widget-search-input" placeholder="Filter...">
                         <button class="search-clear-btn" style="display: none;">\u00D7</button>
                     </div>
-                    <div class="bookmarks-list"></div>
+                    <div class="bookmarks-list"></div>`}
                 </div>`;
-            widget.querySelector('.widget-title').textContent = data.name;
-            const list = widget.querySelector('.bookmarks-list');
-            data.bookmarks.forEach(b => {
-                if (b.url && !isSafeUrl(b.url)) return; // skip javascript: URLs
-                const a = document.createElement('a');
-                a.href = b.url || '#';
-                a.target = '_blank';
-                a.rel = 'noopener noreferrer';
-                a.className = 'bookmark';
-                a.setAttribute('data-name', b.title || '');
-                const icon = document.createElement('div');
-                icon.className = 'bookmark-icon';
-                const initials = b.iconText || (b.title || '').split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
-                icon.textContent = initials;
-                icon.style.background = b.iconColor || `hsl(${Math.floor(Math.random()*360)}, 70%, 45%)`;
-                const span = document.createElement('span');
-                span.className = 'bookmark-link';
-                span.textContent = b.title || '';
-                a.appendChild(icon);
-                a.appendChild(span);
-                list.appendChild(a);
-            });
-
-            const importBtn = column.querySelector('.column-import-btn');
-            if (importBtn) {
-                column.insertBefore(widget, importBtn);
-            } else {
-                column.appendChild(widget);
-            }
-
+            widget.querySelector('.widget-title').textContent = data.title;
+            if (data.isText) widget.querySelector('.text-widget-body').innerHTML = data.html;
+            else widget.querySelector('.bookmarks-list').append(...data.bookmarks.map(buildBookmark));
             attachWidgetListeners(widget);
-            applyWidgetStyle(widget);
+            return widget;
+        }
+
+        function addToColumn(column, widget) {
+            column.insertBefore(widget, column.querySelector('.column-actions'));
+        }
+
+        // Put a board on the page. Data from files must go through cleanBoard first.
+        function renderBoard(board) {
+            const columns = document.querySelectorAll('.column');
+            closeMenus();
+            document.querySelectorAll('.widget').forEach(w => w.remove());
+            board.widgets.forEach(w => addToColumn(columns[Math.min(w.column, columns.length - 1)], buildWidget(w)));
+            setPageTitle(board.pageTitle);
+            refreshPage();
+        }
+
+        // Call after any change to what is on the page
+        function refreshPage() {
+            document.querySelectorAll('.widget').forEach(w => {
+                w.classList.toggle('empty', !!w.querySelector('.bookmarks-list') && !w.querySelector('.bookmark'));
+            });
+            updateTabs();
+            applyFilters();
+        }
+
+        // ===== PAGE TITLE =====
+        const pageHeader = document.querySelector('.header-title');
+        const builtInPageTitle = { text: pageHeader.textContent.trim(), html: pageHeader.innerHTML, tab: document.title };
+        let customPageTitle = '';
+
+        function setPageTitle(title) {
+            const wanted = typeof title === 'string' ? title.trim().slice(0, 80) : '';
+            if (wanted) pageHeader.textContent = wanted;
+            else if (customPageTitle) pageHeader.innerHTML = builtInPageTitle.html;
+            customPageTitle = wanted;
+            document.title = wanted || builtInPageTitle.tab;
+        }
+
+        // ===== SAVE AND RESTORE =====
+        let lastSavedBoard = storeGet(STORE.board);
+
+        // Returns 'saved', 'failed' (storage is off or full) or 'stale' (another tab saved first).
+        function saveBoard() {
+            if (storeGet(STORE.board) !== lastSavedBoard) {
+                // Saving now would wipe out the other tab's changes, so take those instead
+                reloadBoardFromStorage();
+                showToast('This page was changed in another tab, so it was refreshed. Please make your last change again.', null, 7000);
+                return 'stale';
+            }
+            const text = JSON.stringify({ ...readBoard(), builtIn: builtInId });
+            if (!storeSet(STORE.board, text)) return 'failed';
+            lastSavedBoard = text;
+            return 'saved';
+        }
+
+        // Call after every change to bookmarks or widgets
+        function commit(message, undo) {
+            dropUndo();
+            refreshPage();
+            const result = saveBoard();
+            if (result === 'saved' && message) showToast(message, undo);
+            if (result === 'failed') showToast(`${message ? message.replace(/\.$/, '') + ' for now. ' : ''}${NOT_SAVING}`, undo, 9000);
+        }
+
+        // Call before changing anything. If another tab saved first, this takes that board, then finds the same
+        // widget and bookmark on it, so the change lands on top. Returns null when they are gone.
+        function beforeChange(widget, bookmark) {
+            if (storeGet(STORE.board) === lastSavedBoard && (!widget || widget.isConnected)) return { widget, bookmark };
+            const key = widget && getWidgetId(widget);
+            const wanted = bookmark && JSON.stringify(readBookmark(bookmark));
+            if (storeGet(STORE.board) !== lastSavedBoard) reloadBoardFromStorage();
+            if (!widget) return {};
+            const freshWidget = Array.from(document.querySelectorAll('.widget')).find(w => w.dataset.key === key);
+            const freshBookmark = bookmark && freshWidget && Array.from(freshWidget.querySelectorAll('.bookmark')).find(b => JSON.stringify(readBookmark(b)) === wanted);
+            if (!freshWidget || (bookmark && !freshBookmark)) {
+                showToast('This was changed or removed in another tab, so nothing was saved here.', null, 7000);
+                return null;
+            }
+            return { widget: freshWidget, bookmark: freshBookmark };
+        }
+
+        // New widgets have no tab and may not match a search, so make sure they can be seen
+        function showEverything() {
+            selectTab('all');
+            clearSearch();
+        }
+
+        function setCollapsed(widget, collapsed) {
+            widget.classList.toggle('collapsed', collapsed);
+            widget.querySelector('.widget-title-area')?.setAttribute('aria-expanded', String(!collapsed));
+        }
+
+        // Positions and collapsed state. Until the first bookmark change, the page's own HTML stays the source.
+        function saveLayout() {
+            dropUndo();
+            if (storeGet(STORE.board) !== null || lastSavedBoard !== null) {
+                const result = saveBoard();
+                if (result === 'stale') return;
+                warnIfNotSaved(result === 'saved');
+            }
+            warnIfNotSaved(storeSet(STORE.layout, JSON.stringify(Array.from(document.querySelectorAll('.column')).map(col =>
+                Array.from(col.querySelectorAll('.widget')).map(w => ({
+                    id: getWidgetId(w),
+                    collapsed: w.classList.contains('collapsed')
+                }))))));
+        }
+
+        function restoreLayout() {
+            const layout = parseJson(storeGet(STORE.layout));
+            if (!Array.isArray(layout)) return;
+            const columns = document.querySelectorAll('.column');
+            const allWidgets = new Map(Array.from(document.querySelectorAll('.widget')).map(w => [getWidgetId(w), w]));
+            layout.forEach((colWidgets, colIndex) => {
+                if (!columns[colIndex] || !Array.isArray(colWidgets)) return;
+                colWidgets.forEach(item => {
+                    const widget = allWidgets.get(item?.id);
+                    if (!widget) return;
+                    addToColumn(columns[colIndex], widget);
+                    setCollapsed(widget, !!item.collapsed);
+                });
+            });
+        }
+
+        function readSavedBoard() {
+            const board = parseJson(storeGet(STORE.board));
+            return board && Array.isArray(board.widgets) ? board : null;
+        }
+
+        function reloadBoardFromStorage() {
+            dropUndo();
+            boardChangedElsewhere = false;
+            lastSavedBoard = storeGet(STORE.board);
+            const saved = readSavedBoard();
+            renderBoard(saved || builtInBoard);
+            if (!saved) restoreLayout();
+        }
+
+        // Another tab saved. Wait while a dialog or drag is open here, so it is not pulled away.
+        window.addEventListener('storage', (e) => {
+            if (e.key === STORE.theme && e.newValue) applyTheme(e.newValue);
+            if (e.key === STORE.styles) document.querySelectorAll('.widget').forEach(applyWidgetStyle);
+            if (e.key !== null && e.key !== STORE.board) return;
+            if (document.querySelector('.modal-overlay') || draggedWidget || draggedBookmark) boardChangedElsewhere = true;
+            else reloadBoardFromStorage();
+        });
+
+        // Remember everything as it is now, and return a function that puts it back
+        function takeUndoPoint() {
+            const board = readBoard();
+            const styles = storeGet(STORE.styles);
+            const theme = document.getElementById('themePicker').value;
+            return () => {
+                beforeChange();
+                if (styles === null) storeRemove(STORE.styles);
+                else storeSet(STORE.styles, styles);
+                setTheme(theme);
+                renderBoard(board);
+                commit('Undone');
+            };
+        }
+
+        // ===== CHECK BOARDS AND WIDGETS THAT COME FROM FILES =====
+        function cleanWidget(raw) {
+            const str = v => (typeof v === 'string' ? v : '');
+            const title = (str(raw.title) || str(raw.name) || str(raw.id) || 'Untitled').trim();
+            const clean = {
+                id: str(raw.id) || title,
+                title,
+                isText: !!raw.isText,
+                collapsed: !!raw.collapsed,
+                column: Number.isInteger(raw.column) && raw.column >= 0 ? raw.column : 0,
+                tag: str(raw.tag),
+                skipped: 0
+            };
+            if (clean.isText) {
+                clean.html = cleanHtml(raw.html);
+            } else {
+                clean.bookmarks = [];
+                (Array.isArray(raw.bookmarks) ? raw.bookmarks : []).forEach(b => {
+                    const url = str(b?.url);
+                    if (url ? !isSafeUrl(url) : !str(b?.title)) { clean.skipped++; return; }
+                    clean.bookmarks.push({ title: str(b.title) || url, url, iconColor: safeIconColor(str(b.iconColor)), iconText: str(b.iconText).slice(0, 4) });
+                });
+            }
+            return clean;
+        }
+
+        function cleanBoard(raw) {
+            const widgets = raw.widgets.filter(w => w && typeof w === 'object').map(cleanWidget);
+            return {
+                pageTitle: typeof raw.pageTitle === 'string' ? raw.pageTitle : '',
+                widgets,
+                skipped: widgets.reduce((sum, w) => sum + w.skipped, 0)
+            };
+        }
+
+        function skippedNote(count) {
+            return count ? ` ${count} link(s) were left out because their type could run code or is not supported.` : '';
+        }
+
+        // ===== PER-WIDGET CUSTOMIZATION STORAGE =====
+        function loadWidgetStyles() {
+            const styles = parseJson(storeGet(STORE.styles));
+            return styles && typeof styles === 'object' ? styles : {};
+        }
+        function saveWidgetStyles(styles) {
+            return storeSet(STORE.styles, JSON.stringify(styles));
+        }
+        function getWidgetStyle(id) {
+            const styles = loadWidgetStyles();
+            return (Object.prototype.hasOwnProperty.call(styles, id) && styles[id]) || {};
+        }
+        function applyWidgetStyle(widget) {
+            const s = getWidgetStyle(getWidgetId(widget));
+            const image = safeImagePath(s.bgImage);
+            widget.style.backgroundColor = s.bgColor || '';
+            widget.style.backgroundImage = image ? imagePathToCss(image) : '';
+            widget.toggleAttribute('data-bg-image', !!image);
+            widget.style.color = s.textColor || '';
+            widget.querySelectorAll('.widget-title, .bookmark-link, .text-widget-body').forEach(el => el.style.color = s.textColor || '');
+        }
+        function forgetWidgetStyle(widget) {
+            const styles = loadWidgetStyles();
+            delete styles[getWidgetId(widget)];
+            saveWidgetStyles(styles);
+        }
+
+        // ===== EXPORT WIDGET =====
+        function exportWidget(widget) {
+            const { id, title, ...content } = readWidget(widget);
+            const name = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'widget';
+            downloadFile(name + '.json', { name: title, ...content, exportedAt: new Date().toISOString(), version: 3 });
+            showToast(`Exported "${title}"`);
+        }
+
+        // ===== IMPORT WIDGET =====
+        function importWidget(column) {
+            pickFile('.json', (text) => {
+                const data = parseJson(text);
+                if (data && Array.isArray(data.widgets)) {
+                    showToast('That file is a whole board. Use Board > Restore backup for it.', null, 6000);
+                    return;
+                }
+                if (!data || typeof data.name !== 'string' || !(Array.isArray(data.bookmarks) || data.isText)) {
+                    showToast('That is not a HOTLAUNCH widget file.');
+                    return;
+                }
+                beforeChange();
+                const undo = takeUndoPoint();
+                const clean = cleanWidget({ ...data, id: data.name, collapsed: false });
+                addToColumn(column, buildWidget(clean));
+                showEverything();
+                commit(`Imported "${clean.title}".${skippedNote(clean.skipped)}`, undo);
+            });
+        }
+
+        // ===== NEW WIDGET MODAL =====
+        function showNewWidgetModal(column) {
+            const overlay = showModal(`
+                <h3>New Widget</h3>
+                <div class="modal-field">
+                    <label>Title</label>
+                    <input type="text" id="nw-title" placeholder="Team links">
+                </div>
+                <div class="modal-field">
+                    <label>What it holds</label>
+                    <select id="nw-type"><option value="links">Bookmarks</option><option value="text">A text note</option></select>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
+                    <button class="modal-btn modal-btn-primary" id="nw-save">Create</button>
+                </div>
+            `);
+            overlay.querySelector('#nw-save').addEventListener('click', () => {
+                const title = overlay.querySelector('#nw-title').value.trim();
+                if (!title) { showToast('Give the widget a title'); return; }
+                const isText = overlay.querySelector('#nw-type').value === 'text';
+                beforeChange();
+                const widget = buildWidget({ title, isText, html: '', bookmarks: [] });
+                addToColumn(column, widget);
+                showEverything();
+                commit(`Created "${title}"`);
+                closeModal(overlay);
+                if (isText) showEditTextModal(widget);
+                else showBookmarkModal(widget);
+            });
+        }
+
+        // ===== EDIT TEXT MODAL =====
+        function showEditTextModal(widget) {
+            const body = widget.querySelector('.text-widget-body');
+            const before = htmlToText(body);
+            const richer = body.querySelector('i, em, u, ul, ol, code, img, table, h1, h2, h3, h4, [style]:not(p)');
+            const overlay = showModal(`
+                <h3>Edit Text: ${escapeHtml(getWidgetTitle(widget))}</h3>
+                <div class="modal-field">
+                    <label>Text. Use **two stars** for bold and [name](address) for a link.</label>
+                    <textarea id="et-text" rows="9">${escapeHtml(before)}</textarea>
+                    ${richer ? '<div class="modal-hint">This note has other formatting. Saving a change here keeps only bold and links.</div>' : ''}
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
+                    <button class="modal-btn modal-btn-primary" id="et-save">Save</button>
+                </div>
+            `);
+            overlay.querySelector('#et-save').addEventListener('click', () => {
+                const text = overlay.querySelector('#et-text').value;
+                if (text.trim() === before) { closeModal(overlay); return; }
+                const now = beforeChange(widget);
+                if (!now) return;
+                const undo = takeUndoPoint();
+                now.widget.querySelector('.text-widget-body').innerHTML = textToHtml(text);
+                commit('Text updated', undo);
+                closeModal(overlay);
+            });
         }
 
         // ===== WIDGET BACKGROUND/COLOR MODAL =====
         function showWidgetBackgroundModal(widget) {
             const id = getWidgetId(widget);
-            const styles = loadWidgetStyles();
-            const current = styles[id] || {};
-
+            const current = getWidgetStyle(id);
+            const css = getComputedStyle(widget);
             const overlay = showModal(`
-                <h3>Widget Background: ${escapeHtml(id)}</h3>
+                <h3>Widget Background: ${escapeHtml(getWidgetTitle(widget))}</h3>
                 <div class="modal-field">
-                    <label>Background Color</label>
+                    <label>Background Color (leave empty for the theme's color)</label>
                     <div class="color-row">
-                        <input type="color" id="wbg-color" value="${escapeAttr(current.bgColor || '#1a1a25')}">
-                        <input type="text" id="wbg-color-hex" value="${escapeAttr(current.bgColor || '')}" placeholder="e.g. #1a1a25">
+                        <input type="color" id="wbg-color" aria-label="Pick a background color" value="${escapeAttr(toHexColor(current.bgColor) || toHexColor(css.backgroundColor) || '#1a1a25')}">
+                        <input type="text" id="wbg-color-hex" aria-label="Background color code" value="${escapeAttr(current.bgColor || '')}" placeholder="e.g. #1a1a25">
                     </div>
                 </div>
                 <div class="modal-field">
-                    <label>Background Image (relative path, e.g. backgrounds/my-bg.jpg)</label>
+                    <label>Background Image (a file in this page's folder, e.g. backgrounds/my-bg.jpg)</label>
                     <input type="text" id="wbg-image" value="${escapeAttr(current.bgImage || '')}" placeholder="backgrounds/image.jpg">
                 </div>
                 <div class="modal-field">
-                    <label>Text Color</label>
+                    <label>Text Color (leave empty for the theme's color)</label>
                     <div class="color-row">
-                        <input type="color" id="wbg-text" value="${escapeAttr(current.textColor || '#ffffff')}">
-                        <input type="text" id="wbg-text-hex" value="${escapeAttr(current.textColor || '')}" placeholder="e.g. #ffffff">
+                        <input type="color" id="wbg-text" aria-label="Pick a text color" value="${escapeAttr(toHexColor(current.textColor) || toHexColor(css.color) || '#ffffff')}">
+                        <input type="text" id="wbg-text-hex" aria-label="Text color code" value="${escapeAttr(current.textColor || '')}" placeholder="e.g. #ffffff">
                     </div>
                 </div>
                 <div class="modal-actions">
-                    <button class="modal-btn modal-btn-danger" onclick="this.closest('.modal-overlay').querySelector('#wbg-reset').click()">Reset</button>
+                    <button class="modal-btn modal-btn-danger" id="wbg-reset">Reset</button>
                     <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
                     <button class="modal-btn modal-btn-primary" id="wbg-save">Apply</button>
-                    <button id="wbg-reset" style="display:none"></button>
                 </div>
             `);
-
-            // Sync color pickers with hex inputs
-            overlay.querySelector('#wbg-color').addEventListener('input', (e) => {
-                overlay.querySelector('#wbg-color-hex').value = e.target.value;
-            });
-            overlay.querySelector('#wbg-color-hex').addEventListener('input', (e) => {
-                if (/^#[0-9a-f]{6}$/i.test(e.target.value)) overlay.querySelector('#wbg-color').value = e.target.value;
-            });
-            overlay.querySelector('#wbg-text').addEventListener('input', (e) => {
-                overlay.querySelector('#wbg-text-hex').value = e.target.value;
-            });
-            overlay.querySelector('#wbg-text-hex').addEventListener('input', (e) => {
-                if (/^#[0-9a-f]{6}$/i.test(e.target.value)) overlay.querySelector('#wbg-text').value = e.target.value;
-            });
+            linkColorInputs(overlay, '#wbg-color', '#wbg-color-hex');
+            linkColorInputs(overlay, '#wbg-text', '#wbg-text-hex');
 
             overlay.querySelector('#wbg-save').addEventListener('click', () => {
-                const bgColor = overlay.querySelector('#wbg-color-hex').value || overlay.querySelector('#wbg-color').value;
-                const bgImage = overlay.querySelector('#wbg-image').value.trim();
-                const textColor = overlay.querySelector('#wbg-text-hex').value || overlay.querySelector('#wbg-text').value;
-                const styles = loadWidgetStyles();
-                styles[id] = { bgColor, bgImage, textColor };
-                saveWidgetStyles(styles);
-                // Apply immediately
-                widget.style.backgroundColor = bgColor;
-                if (bgImage && /^[a-zA-Z0-9_.\/\- ]+$/.test(bgImage)) {
-                    widget.style.backgroundImage = `url('${bgImage}')`;
-                    widget.style.backgroundSize = 'cover';
-                    widget.style.backgroundPosition = 'center';
-                    widget.setAttribute('data-bg-image', '1');
-                } else {
-                    widget.style.backgroundImage = '';
-                    widget.removeAttribute('data-bg-image');
+                const typedImage = overlay.querySelector('#wbg-image').value.trim();
+                const bgImage = safeImagePath(typedImage);
+                if (typedImage && !bgImage) {
+                    showToast('Use a file in this page\'s folder, like backgrounds/my-bg.jpg', null, 5000);
+                    return;
                 }
-                if (textColor) {
-                    widget.style.color = textColor;
-                    widget.querySelectorAll('.widget-title, .bookmark-link').forEach(el => el.style.color = textColor);
+                const now = beforeChange(widget);
+                if (!now) return;
+                const styles = loadWidgetStyles();
+                styles[id] = {
+                    bgColor: overlay.querySelector('#wbg-color-hex').value.trim(),
+                    bgImage,
+                    textColor: overlay.querySelector('#wbg-text-hex').value.trim()
+                };
+                showToast(saveWidgetStyles(styles) ? 'Widget style updated' : NOT_SAVING);
+                applyWidgetStyle(now.widget);
+                if (bgImage) {
+                    const test = new Image();
+                    test.onerror = () => showToast(`No picture found at ${bgImage}`, null, 6000);
+                    test.src = imagePathToCss(bgImage).slice(5, -2);
                 }
                 closeModal(overlay);
-                showToast('Widget style updated');
             });
 
             overlay.querySelector('#wbg-reset').addEventListener('click', () => {
-                const styles = loadWidgetStyles();
-                delete styles[id];
-                saveWidgetStyles(styles);
-                widget.style.backgroundColor = '';
-                widget.style.backgroundImage = '';
-                widget.style.color = '';
-                widget.removeAttribute('data-bg-image');
-                widget.querySelectorAll('.widget-title, .bookmark-link').forEach(el => el.style.color = '');
+                const now = beforeChange(widget);
+                if (!now) return;
+                forgetWidgetStyle(now.widget);
+                applyWidgetStyle(now.widget);
                 closeModal(overlay);
                 showToast('Widget style reset');
             });
         }
 
-        // ===== DISPLAY SETTINGS MODAL =====
+        function linkColorInputs(overlay, pickerId, textId) {
+            const picker = overlay.querySelector(pickerId);
+            const text = overlay.querySelector(textId);
+            picker.addEventListener('input', () => { text.value = picker.value; });
+            text.addEventListener('input', () => {
+                if (/^#[0-9a-f]{6}$/i.test(text.value)) picker.value = text.value;
+            });
+        }
+
+        // ===== RENAME WIDGET MODAL =====
         function showDisplaySettingsModal(widget) {
-            const title = widget.querySelector('.widget-title');
             const overlay = showModal(`
-                <h3>Display Settings</h3>
+                <h3>Rename Widget</h3>
                 <div class="modal-field">
                     <label>Widget Title</label>
-                    <input type="text" id="ds-title" value="${title ? escapeAttr(title.textContent.trim()) : ''}">
+                    <input type="text" id="ds-title" value="${escapeAttr(getWidgetTitle(widget))}">
                 </div>
                 <div class="modal-actions">
                     <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
@@ -2282,60 +2933,84 @@
             `);
             overlay.querySelector('#ds-save').addEventListener('click', () => {
                 const newTitle = overlay.querySelector('#ds-title').value.trim();
-                if (newTitle && title) {
-                    title.textContent = newTitle;
-                    saveLayout();
-                    showToast('Title updated');
+                if (newTitle) {
+                    const now = beforeChange(widget);
+                    if (!now) return;
+                    now.widget.querySelector('.widget-title').textContent = newTitle;
+                    commit('Title updated');
                 }
                 closeModal(overlay);
             });
         }
 
-        // ===== EDIT BOOKMARK MODAL =====
-        function showEditBookmarkModal(bookmark) {
-            const nameEl = bookmark.querySelector('.bookmark-link');
-            const iconEl = bookmark.querySelector('.bookmark-icon');
+        // ===== ADD / EDIT BOOKMARK MODAL =====
+        function showBookmarkModal(widget, bookmark) {
+            const current = bookmark ? readBookmark(bookmark) : { title: '', url: '' };
             const overlay = showModal(`
-                <h3>Edit Bookmark</h3>
+                <h3>${bookmark ? 'Edit' : 'Add'} Bookmark</h3>
                 <div class="modal-field">
                     <label>Name</label>
-                    <input type="text" id="eb-name" value="${nameEl ? escapeAttr(nameEl.textContent.trim()) : ''}">
+                    <input type="text" id="bm-name" value="${escapeAttr(current.title)}" placeholder="My Site">
                 </div>
                 <div class="modal-field">
-                    <label>URL</label>
-                    <input type="url" id="eb-url" value="${escapeAttr(bookmark.href || '')}">
+                    <label>Address</label>
+                    <input type="text" id="bm-url" value="${escapeAttr(current.url)}" placeholder="https://wiki.example.com" autocapitalize="off" spellcheck="false">
+                    <div class="modal-hint" id="bm-hint"></div>
                 </div>
                 <div class="modal-actions">
                     <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
-                    <button class="modal-btn modal-btn-primary" id="eb-save">Save</button>
+                    <button class="modal-btn modal-btn-primary" id="bm-save">${bookmark ? 'Save' : 'Add'}</button>
                 </div>
             `);
-            overlay.querySelector('#eb-save').addEventListener('click', () => {
-                const name = overlay.querySelector('#eb-name').value.trim();
-                const url = overlay.querySelector('#eb-url').value.trim();
-                if (name && nameEl) nameEl.textContent = name;
-                if (url && isSafeUrl(url)) bookmark.href = url;
-                else if (url) { showToast('Invalid URL protocol'); return; }
-                if (name) bookmark.setAttribute('data-name', name);
+            const urlInput = overlay.querySelector('#bm-url');
+            const typedUrl = () => (urlInput.value === current.url ? current.url : normalizeUrl(urlInput.value));
+            const showHint = () => {
+                const url = typedUrl();
+                let hint = url && url !== urlInput.value.trim() ? `Opens ${url}` : '';
+                if (/^file:/i.test(url) && location.protocol !== 'file:') {
+                    hint = 'Browsers block links to files and shares from a page on a web server. They work when this page is opened as a file.';
+                }
+                overlay.querySelector('#bm-hint').textContent = hint;
+            };
+            urlInput.addEventListener('input', showHint);
+            showHint();
+
+            overlay.querySelector('#bm-save').addEventListener('click', () => {
+                const title = overlay.querySelector('#bm-name').value.trim();
+                const url = typedUrl();
+                if (!title || !url) { showToast('Name and address are both needed'); return; }
+                if (url !== current.url && !isSafeUrl(url)) { showToast('That address does not look right'); return; }
+                const now = beforeChange(widget, bookmark);
+                if (!now) return;
+                if (bookmark) {
+                    now.bookmark.setAttribute('href', url);
+                    now.bookmark.setAttribute('data-name', title);
+                    now.bookmark.querySelector('.bookmark-link').textContent = title;
+                    commit('Bookmark updated');
+                } else {
+                    now.widget.querySelector('.bookmarks-list').appendChild(buildBookmark({ title, url }));
+                    applyWidgetStyle(now.widget);
+                    commit(`Added "${title}"`);
+                }
                 closeModal(overlay);
-                showToast('Bookmark updated');
             });
         }
 
         // ===== CHANGE ICON MODAL =====
         function showChangeIconModal(bookmark) {
             const iconEl = bookmark.querySelector('.bookmark-icon');
+            if (!iconEl) return;
             const overlay = showModal(`
                 <h3>Change Icon</h3>
                 <div class="modal-field">
                     <label>Icon Text (1-3 characters)</label>
-                    <input type="text" id="ci-text" value="${iconEl ? iconEl.textContent.trim() : ''}" maxlength="3">
+                    <input type="text" id="ci-text" value="${escapeAttr(iconEl.textContent.trim())}" maxlength="3">
                 </div>
                 <div class="modal-field">
                     <label>Icon Color</label>
                     <div class="color-row">
-                        <input type="color" id="ci-color" value="#4488cc">
-                        <input type="text" id="ci-color-hex" placeholder="#4488cc">
+                        <input type="color" id="ci-color" aria-label="Pick an icon color" value="${escapeAttr(toHexColor(getComputedStyle(iconEl).backgroundColor) || '#4488cc')}">
+                        <input type="text" id="ci-color-hex" aria-label="Icon color code" placeholder="No change">
                     </div>
                 </div>
                 <div class="modal-actions">
@@ -2343,75 +3018,67 @@
                     <button class="modal-btn modal-btn-primary" id="ci-save">Save</button>
                 </div>
             `);
-            overlay.querySelector('#ci-color').addEventListener('input', (e) => {
-                overlay.querySelector('#ci-color-hex').value = e.target.value;
-            });
+            linkColorInputs(overlay, '#ci-color', '#ci-color-hex');
             overlay.querySelector('#ci-save').addEventListener('click', () => {
                 const text = overlay.querySelector('#ci-text').value.trim();
-                const color = overlay.querySelector('#ci-color-hex').value || overlay.querySelector('#ci-color').value;
-                if (text && iconEl) iconEl.textContent = text;
-                if (color && iconEl) iconEl.style.background = color;
+                const color = overlay.querySelector('#ci-color-hex').value.trim();
+                const now = beforeChange(bookmark.closest('.widget'), bookmark);
+                if (!now) return;
+                const icon = now.bookmark.querySelector('.bookmark-icon');
+                if (text) icon.textContent = text;
+                if (color) setIconColor(icon, color);
+                commit('Icon updated');
                 closeModal(overlay);
-                showToast('Icon updated');
             });
         }
 
-        // ===== ADD BOOKMARK MODAL =====
-        function showAddBookmarkModal(widget) {
-            const overlay = showModal(`
-                <h3>Add Bookmark</h3>
-                <div class="modal-field">
-                    <label>Name</label>
-                    <input type="text" id="ab-name" placeholder="My Site">
-                </div>
-                <div class="modal-field">
-                    <label>URL</label>
-                    <input type="url" id="ab-url" placeholder="https://example.com">
-                </div>
-                <div class="modal-actions">
-                    <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
-                    <button class="modal-btn modal-btn-primary" id="ab-save">Add</button>
-                </div>
-            `);
-            overlay.querySelector('#ab-save').addEventListener('click', () => {
-                const name = overlay.querySelector('#ab-name').value.trim();
-                const url = overlay.querySelector('#ab-url').value.trim();
-                if (!name || !url) { showToast('Name and URL are required'); return; }
-                if (!isSafeUrl(url)) { showToast('Invalid URL protocol'); return; }
-                const initials = name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
-                const hue = Math.floor(Math.random() * 360);
-                const list = widget.querySelector('.bookmarks-list');
-                if (list) {
-                    const a = document.createElement('a');
-                    a.href = url;
-                    a.target = '_blank';
-                    a.rel = 'noopener noreferrer';
-                    a.className = 'bookmark';
-                    a.setAttribute('data-name', name);
-                    const icon = document.createElement('div');
-                    icon.className = 'bookmark-icon';
-                    icon.style.background = `hsl(${hue}, 70%, 45%)`;
-                    icon.textContent = initials;
-                    const span = document.createElement('span');
-                    span.className = 'bookmark-link';
-                    span.textContent = name;
-                    a.appendChild(icon);
-                    a.appendChild(span);
-                    list.appendChild(a);
-                    attachBookmarkContextMenu(a, widget);
-                    showToast(`Added "${escapeHtml(name)}"`);
-                }
-                closeModal(overlay);
-            });
+        // ===== MENUS =====
+        function closeMenus() {
+            document.querySelectorAll('.widget-menu.active, .bookmark-context-menu.active').forEach(m => m.classList.remove('active'));
+            document.querySelectorAll('.menu-open').forEach(w => w.classList.remove('menu-open'));
         }
+
+        // Arrow keys move through an open menu
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+            const menu = document.querySelector('.widget-menu.active, .bookmark-context-menu.active');
+            if (!menu) return;
+            e.preventDefault();
+            const items = Array.from(menu.querySelectorAll('button'));
+            const step = e.key === 'ArrowDown' ? 1 : -1;
+            const at = items.indexOf(document.activeElement);
+            items[at < 0 ? (step > 0 ? 0 : items.length - 1) : (at + step + items.length) % items.length].focus();
+        });
 
         // ===== BOOKMARK CONTEXT MENU HANDLER =====
-        function attachBookmarkContextMenu(bookmark, widget) {
+        function runBookmarkAction(action, clicked) {
+            const now = beforeChange(clicked.closest('.widget'), clicked);
+            if (!now) return;
+            const bookmark = now.bookmark;
+            if (action === 'open') {
+                window.open(bookmark.href, '_blank', 'noopener');
+            } else if (action === 'edit') {
+                showBookmarkModal(bookmark.closest('.widget'), bookmark);
+            } else if (action === 'icon') {
+                showChangeIconModal(bookmark);
+            } else if (action === 'copy') {
+                copyText(bookmark.href);
+            } else if (action === 'duplicate') {
+                bookmark.after(buildBookmark(readBookmark(bookmark)));
+                applyWidgetStyle(bookmark.closest('.widget'));
+                commit('Bookmark duplicated');
+            } else if (action === 'delete') {
+                const undo = takeUndoPoint();
+                bookmark.remove();
+                commit('Bookmark deleted', undo);
+            }
+        }
+
+        function attachBookmarkContextMenu(bookmark) {
             bookmark.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                const existing = document.querySelector('.bookmark-context-menu.active');
-                if (existing) existing.classList.remove('active');
+                closeMenus();
 
                 let menu = document.querySelector('.bookmark-context-menu');
                 if (!menu) {
@@ -2428,126 +3095,123 @@
                     document.body.appendChild(menu);
                 }
 
-                menu.style.left = e.pageX + 'px';
-                menu.style.top = e.pageY + 'px';
-                menu.classList.add('active');
-
                 // Re-bind all handlers for current bookmark
                 menu.querySelectorAll('.context-menu-item').forEach(item => {
                     item.onclick = () => {
-                        const action = item.dataset.action;
-                        menu.classList.remove('active');
-                        if (action === 'open') {
-                            window.open(bookmark.href, '_blank');
-                        } else if (action === 'edit') {
-                            showEditBookmarkModal(bookmark);
-                        } else if (action === 'icon') {
-                            showChangeIconModal(bookmark);
-                        } else if (action === 'copy') {
-                            navigator.clipboard.writeText(bookmark.href).then(() => showToast('Link copied'));
-                        } else if (action === 'duplicate') {
-                            const clone = bookmark.cloneNode(true);
-                            bookmark.parentNode.insertBefore(clone, bookmark.nextSibling);
-                            attachBookmarkContextMenu(clone, widget);
-                            showToast('Bookmark duplicated');
-                        } else if (action === 'delete') {
-                            bookmark.remove();
-                            showToast('Bookmark deleted');
-                        }
+                        closeMenus();
+                        runBookmarkAction(item.dataset.action, bookmark);
                     };
                 });
+
+                // Open at the pointer, or at the bookmark when opened from the keyboard, and stay on screen
+                menu.classList.add('active');
+                const byKeyboard = e.button !== 2;
+                const box = bookmark.getBoundingClientRect();
+                const x = byKeyboard ? box.left + 24 : e.clientX;
+                const y = byKeyboard ? box.bottom : e.clientY;
+                menu.style.left = Math.max(4, Math.min(x, window.innerWidth - menu.offsetWidth - 4)) + 'px';
+                menu.style.top = Math.max(4, Math.min(y, window.innerHeight - menu.offsetHeight - 4)) + 'px';
+                if (byKeyboard) menu.querySelector('button').focus();
             });
+        }
+
+        // ===== WIDGET MENU =====
+        function runWidgetAction(action, clicked) {
+            const now = beforeChange(clicked);
+            if (!now) return;
+            const widget = now.widget;
+            if (action === 'add-bookmark') {
+                showBookmarkModal(widget);
+            } else if (action === 'edit-text') {
+                showEditTextModal(widget);
+            } else if (action === 'open-all') {
+                const links = widget.querySelectorAll('.bookmark');
+                links.forEach(b => window.open(b.href, '_blank', 'noopener'));
+                if (links.length > 1) showToast('If only one tab opened, allow pop-ups for this page.', null, 5000);
+            } else if (action === 'sort') {
+                const undo = takeUndoPoint();
+                const list = widget.querySelector('.bookmarks-list');
+                const name = b => (b.querySelector('.bookmark-link')?.textContent || '').trim();
+                list.append(...Array.from(list.querySelectorAll('.bookmark')).sort((a, b) => name(a).localeCompare(name(b))));
+                commit('Bookmarks sorted', undo);
+            } else if (action === 'export') {
+                exportWidget(widget);
+            } else if (action === 'display') {
+                showDisplaySettingsModal(widget);
+            } else if (action === 'background') {
+                showWidgetBackgroundModal(widget);
+            } else if (action === 'delete') {
+                const title = getWidgetTitle(widget);
+                const what = widget.querySelector('.text-widget-body') ? 'its text' : 'all its bookmarks';
+                confirmModal('Delete Widget?', `This will remove "${title}" and ${what}.`, 'Delete', () => {
+                    const current = beforeChange(widget);
+                    if (!current) return;
+                    const undo = takeUndoPoint();
+                    forgetWidgetStyle(current.widget);
+                    current.widget.remove();
+                    commit('Widget deleted', undo);
+                });
+            }
+        }
+
+        function toggleWidgetMenu(widget) {
+            let menu = widget.querySelector('.widget-menu');
+            const wasOpen = menu && menu.classList.contains('active');
+            closeMenus();
+            if (wasOpen) return;
+            if (!menu) {
+                menu = document.createElement('div');
+                menu.className = 'widget-menu';
+                const first = widget.querySelector('.text-widget-body')
+                    ? '<button class="widget-menu-item" data-action="edit-text">Edit text</button>'
+                    : `<button class="widget-menu-item" data-action="add-bookmark">Add bookmark</button>
+                       <button class="widget-menu-item" data-action="open-all">Open all links in tabs</button>
+                       <button class="widget-menu-item" data-action="sort">Sort bookmarks</button>`;
+                menu.innerHTML = `${first}
+                    <button class="widget-menu-item" data-action="export">Export widget</button>
+                    <button class="widget-menu-item" data-action="display">Rename</button>
+                    <button class="widget-menu-item" data-action="background">Background</button>
+                    <button class="widget-menu-item" data-action="delete">Delete widget</button>
+                `;
+                menu.querySelectorAll('.widget-menu-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        closeMenus();
+                        runWidgetAction(item.dataset.action, widget);
+                    });
+                });
+                widget.appendChild(menu);
+            }
+            menu.classList.add('active');
+            widget.classList.add('menu-open'); // lifts it above the widgets below
         }
 
         // ===== ATTACH WIDGET LISTENERS =====
         function attachWidgetListeners(widget) {
+            widget.setAttribute('draggable', 'true');
+
             // Collapse/expand
             const titleArea = widget.querySelector('.widget-title-area');
             if (titleArea) {
-                titleArea.addEventListener('click', () => {
-                    widget.classList.toggle('collapsed');
+                const toggle = () => {
+                    setCollapsed(widget, !widget.classList.contains('collapsed'));
                     saveLayout();
+                };
+                titleArea.setAttribute('role', 'button');
+                titleArea.setAttribute('tabindex', '0');
+                titleArea.setAttribute('aria-expanded', String(!widget.classList.contains('collapsed')));
+                titleArea.addEventListener('click', toggle);
+                titleArea.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
                 });
             }
 
             // Menu button
             const menuBtn = widget.querySelector('.widget-menu-btn');
             if (menuBtn) {
+                menuBtn.setAttribute('aria-label', 'Widget menu');
                 menuBtn.addEventListener('click', (e) => {
                     e.stopPropagation();
-                    document.querySelectorAll('.widget-menu.active').forEach(m => {
-                        if (m.closest('.widget') !== widget) m.classList.remove('active');
-                    });
-                    let menu = widget.querySelector('.widget-menu');
-                    if (!menu) {
-                        menu = document.createElement('div');
-                        menu.className = 'widget-menu';
-                        const isTextWidget = widget.querySelector('.text-widget-body');
-
-                        if (isTextWidget) {
-                            menu.innerHTML = `
-                                <button class="widget-menu-item" data-action="export">Share widget</button>
-                                <button class="widget-menu-item" data-action="background">Background</button>
-                                <button class="widget-menu-item" data-action="delete">Delete widget</button>
-                            `;
-                        } else {
-                            menu.innerHTML = `
-                                <button class="widget-menu-item" data-action="add-bookmark">Add bookmark</button>
-                                <button class="widget-menu-item" data-action="open-all">Open all links in tabs</button>
-                                <button class="widget-menu-item" data-action="sort">Sort bookmarks</button>
-                                <button class="widget-menu-item" data-action="export">Export widget</button>
-                                <button class="widget-menu-item" data-action="display">Display settings</button>
-                                <button class="widget-menu-item" data-action="background">Background</button>
-                                <button class="widget-menu-item" data-action="delete">Delete widget</button>
-                            `;
-                        }
-
-                        widget.appendChild(menu);
-
-                        menu.querySelectorAll('.widget-menu-item').forEach(item => {
-                            item.addEventListener('click', () => {
-                                const action = item.dataset.action;
-                                menu.classList.remove('active');
-                                if (action === 'open-all') {
-                                    widget.querySelectorAll('.bookmark').forEach(b => window.open(b.href, '_blank'));
-                                } else if (action === 'export') {
-                                    exportWidget(widget);
-                                } else if (action === 'delete') {
-                                    const overlay = showModal(`
-                                        <h3>Delete Widget?</h3>
-                                        <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">This will remove "${escapeHtml(getWidgetId(widget))}" and all its bookmarks.</p>
-                                        <div class="modal-actions">
-                                            <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
-                                            <button class="modal-btn modal-btn-danger" id="del-confirm">Delete</button>
-                                        </div>
-                                    `);
-                                    overlay.querySelector('#del-confirm').addEventListener('click', () => {
-                                        widget.remove();
-                                        saveLayout();
-                                        closeModal(overlay);
-                                        showToast('Widget deleted');
-                                    });
-                                } else if (action === 'sort') {
-                                    const bookmarks = Array.from(widget.querySelectorAll('.bookmark'));
-                                    bookmarks.sort((a, b) => {
-                                        const aT = (a.querySelector('.bookmark-link')?.textContent || '').trim();
-                                        const bT = (b.querySelector('.bookmark-link')?.textContent || '').trim();
-                                        return aT.localeCompare(bT);
-                                    });
-                                    const list = widget.querySelector('.bookmarks-list');
-                                    bookmarks.forEach(b => list.appendChild(b));
-                                    showToast('Bookmarks sorted');
-                                } else if (action === 'display') {
-                                    showDisplaySettingsModal(widget);
-                                } else if (action === 'background') {
-                                    showWidgetBackgroundModal(widget);
-                                } else if (action === 'add-bookmark') {
-                                    showAddBookmarkModal(widget);
-                                }
-                            });
-                        });
-                    }
-                    menu.classList.toggle('active');
+                    toggleWidgetMenu(widget);
                 });
             }
 
@@ -2556,50 +3220,287 @@
             const searchClearBtn = widget.querySelector('.search-clear-btn');
             if (searchInput) {
                 searchInput.addEventListener('input', () => {
-                    const query = searchInput.value.toLowerCase();
-                    widget.querySelectorAll('.bookmark').forEach(b => {
-                        const text = b.textContent.toLowerCase();
-                        b.style.display = text.includes(query) ? '' : 'none';
-                    });
-                    if (searchClearBtn) searchClearBtn.style.display = query ? 'block' : 'none';
+                    applyFilters();
+                    if (searchClearBtn) searchClearBtn.style.display = searchInput.value ? 'block' : 'none';
                 });
             }
-            if (searchClearBtn) {
+            if (searchInput && searchClearBtn) {
+                searchClearBtn.setAttribute('aria-label', 'Clear filter');
                 searchClearBtn.addEventListener('click', () => {
                     searchInput.value = '';
                     searchInput.dispatchEvent(new Event('input'));
+                    searchInput.focus();
                 });
             }
 
-            // Bookmark context menus
-            widget.querySelectorAll('.bookmark').forEach(bookmark => {
-                attachBookmarkContextMenu(bookmark, widget);
-            });
+            // A visible way to add the first bookmark
+            const list = widget.querySelector('.bookmarks-list');
+            if (list) {
+                const add = document.createElement('button');
+                add.className = 'column-import-btn empty-add';
+                add.textContent = '+ Add a bookmark';
+                add.addEventListener('click', () => showBookmarkModal(widget));
+                list.after(add);
+            }
 
-            // Apply saved per-widget styles
             applyWidgetStyle(widget);
         }
 
-        // ===== ADD IMPORT BUTTONS TO COLUMNS =====
+        // ===== BOARD BACKUP =====
+        function exportFullDashboard() {
+            const board = readBoard();
+            const now = new Date();
+            const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+            downloadFile(`hotlaunch-backup-${day}.json`, {
+                ...board,
+                exportedAt: now.toISOString(),
+                theme: document.getElementById('themePicker').value,
+                widgetStyles: loadWidgetStyles()
+            });
+            storeSet(STORE.lastBackup, now.toISOString());
+            showToast('Backup saved to your downloads');
+        }
+
+        function restoreBackup() {
+            pickFile('.json', (text) => {
+                const raw = parseJson(text);
+                if (!raw || !Array.isArray(raw.widgets)) {
+                    showToast(raw && raw.name
+                        ? 'That file holds one widget. Use Import Widget at the bottom of a column.'
+                        : 'That is not a HOTLAUNCH backup file.', null, 6000);
+                    return;
+                }
+                const board = cleanBoard(raw);
+                const links = board.widgets.reduce((sum, w) => sum + (w.bookmarks ? w.bookmarks.length : 0), 0);
+                const made = new Date(raw.exportedAt);
+                const from = isNaN(made) ? '' : ` from ${made.toLocaleDateString()}`;
+                confirmModal('Restore Backup?',
+                    `The backup${from} has ${board.widgets.length} widget(s) and ${links} link(s). It replaces everything on this page.${skippedNote(board.skipped)}`,
+                    'Restore', () => {
+                        beforeChange();
+                        const undo = takeUndoPoint();
+                        const styles = {};
+                        Object.entries(raw.widgetStyles && typeof raw.widgetStyles === 'object' ? raw.widgetStyles : {}).forEach(([id, s]) => {
+                            const str = v => (typeof v === 'string' ? v : '');
+                            if (s && typeof s === 'object') styles[id] = { bgColor: str(s.bgColor), bgImage: safeImagePath(str(s.bgImage)), textColor: str(s.textColor) };
+                        });
+                        saveWidgetStyles(styles);
+                        setTheme(raw.theme);
+                        renderBoard(board);
+                        finishWelcome();
+                        commit('Backup restored', undo);
+                    });
+            });
+        }
+
+        // ===== IMPORT BROWSER BOOKMARKS =====
+        // Chrome, Edge and Firefox all export the same kind of HTML file. Each folder becomes a widget.
+        function parseBrowserBookmarks(text) {
+            const doc = new DOMParser().parseFromString(text, 'text/html');
+            const folders = new Map();
+            let skipped = 0;
+            doc.querySelectorAll('a[href]').forEach(a => {
+                const url = a.getAttribute('href');
+                if (!/^[a-z][a-z0-9+.-]*:/i.test(url) || !isSafeUrl(url)) { skipped++; return; }
+                const list = a.closest('dl');
+                if (!folders.has(list)) {
+                    // The folder's name is the heading just before its list
+                    let before = list && list.previousElementSibling;
+                    if (list && !before) before = list.parentElement.previousElementSibling;
+                    while (before && !before.matches('h3, dt')) before = before.previousElementSibling;
+                    const heading = before && (before.matches('h3') ? before : before.querySelector(':scope > h3'));
+                    folders.set(list, { title: heading ? heading.textContent.trim() : '', bookmarks: [] });
+                }
+                folders.get(list).bookmarks.push({ title: a.textContent.trim() || url, url });
+            });
+            return { folders: Array.from(folders.values()).map(f => ({ ...f, title: f.title || 'Imported bookmarks' })), skipped };
+        }
+
+        function importBrowserBookmarks(replace) {
+            pickFile('.html,.htm', (text) => {
+                const { folders, skipped } = parseBrowserBookmarks(text);
+                if (!folders.length) {
+                    showToast('No bookmarks found. Use the HTML file from your browser\'s "Export bookmarks".', null, 6000);
+                    return;
+                }
+                const overlay = showModal(`
+                    <h3>Import Browser Bookmarks</h3>
+                    <p class="modal-text">Each folder you pick becomes a widget.${escapeHtml(skippedNote(skipped))}</p>
+                    <div class="modal-list">${folders.map((f, i) => `
+                        <label><input type="checkbox" data-folder="${i}" checked> ${escapeHtml(f.title)} <span class="modal-hint">${f.bookmarks.length}</span></label>`).join('')}
+                    </div>
+                    <div class="modal-list"><label><input type="checkbox" id="ib-replace" ${replace ? 'checked' : ''}> Remove the widgets that are on the page now</label></div>
+                    <div class="modal-actions">
+                        <button class="modal-btn modal-btn-cancel" onclick="closeModal(this)">Cancel</button>
+                        <button class="modal-btn modal-btn-primary" id="ib-save">Import</button>
+                    </div>
+                `);
+                overlay.querySelector('#ib-save').addEventListener('click', () => {
+                    const picked = folders.filter((f, i) => overlay.querySelector(`[data-folder="${i}"]`).checked);
+                    if (!picked.length) { showToast('Pick at least one folder'); return; }
+                    beforeChange();
+                    const undo = takeUndoPoint();
+                    if (overlay.querySelector('#ib-replace').checked) {
+                        document.querySelectorAll('.widget').forEach(w => w.remove());
+                        storeRemove(STORE.styles);
+                    }
+                    const columns = Array.from(document.querySelectorAll('.column'));
+                    const length = col => col.querySelectorAll('.bookmark').length + 3 * col.querySelectorAll('.widget').length;
+                    picked.forEach(f => {
+                        const shortest = columns.reduce((a, b) => (length(b) < length(a) ? b : a));
+                        addToColumn(shortest, buildWidget(f));
+                    });
+                    finishWelcome();
+                    showEverything();
+                    commit(`Imported ${picked.length} folder(s)`, undo);
+                    closeModal(overlay);
+                });
+            });
+        }
+
+        // ===== BOARD MENU =====
+        function startEmpty() {
+            beforeChange();
+            const undo = takeUndoPoint();
+            storeRemove(STORE.styles);
+            renderBoard({ pageTitle: customPageTitle, widgets: [{ title: 'My links', column: 0, bookmarks: [] }] });
+            finishWelcome();
+            commit('The page is empty. Add your first bookmark.', undo);
+        }
+
+        function useBuiltIn() {
+            beforeChange();
+            const undo = takeUndoPoint();
+            storeRemove(STORE.styles);
+            storeRemove(STORE.layout);
+            storeRemove(STORE.board);
+            lastSavedBoard = null;
+            renderBoard(builtInBoard);
+            showToast('Back to the page\'s own bookmarks', undo);
+        }
+
+        function showBoardModal() {
+            const backup = storeGet(STORE.lastBackup);
+            const saving = storeSet('hotlaunch-test', '1');
+            storeRemove('hotlaunch-test');
+            const overlay = showModal(`
+                <h3>Board</h3>
+                <div class="modal-field">
+                    <label>Page title</label>
+                    <input type="text" id="bd-title" maxlength="80" value="${escapeAttr(customPageTitle || builtInPageTitle.text)}">
+                </div>
+                <p class="modal-text">${saving ? 'Your changes are kept in this browser, on this computer. Save a backup to move them or keep them safe.' : NOT_SAVING} Last backup: ${backup ? escapeHtml(new Date(backup).toLocaleDateString()) : 'never'}.</p>
+                <div class="board-actions">
+                    <button class="modal-btn" data-board="backup">Save backup</button>
+                    <button class="modal-btn" data-board="restore">Restore backup</button>
+                    <button class="modal-btn" data-board="browser">Import browser bookmarks</button>
+                    <button class="modal-btn" data-board="empty">Start empty</button>
+                    <button class="modal-btn" data-board="builtin">Use the page's own bookmarks</button>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn modal-btn-primary" id="bd-done">Done</button>
+                </div>
+            `);
+            const saveTitle = () => {
+                const title = overlay.querySelector('#bd-title').value.trim();
+                if (title === (customPageTitle || builtInPageTitle.text)) return;
+                beforeChange();
+                setPageTitle(title === builtInPageTitle.text ? '' : title);
+                commit('Page title updated');
+            };
+            overlay.querySelector('#bd-done').addEventListener('click', () => { saveTitle(); closeModal(overlay); });
+            overlay.querySelectorAll('[data-board]').forEach(btn => btn.addEventListener('click', () => {
+                saveTitle();
+                closeModal(overlay);
+                const action = btn.dataset.board;
+                if (action === 'backup') exportFullDashboard();
+                else if (action === 'restore') restoreBackup();
+                else if (action === 'browser') importBrowserBookmarks(false);
+                else if (action === 'empty') confirmModal('Start Empty?', 'This removes every widget on the page. Save a backup first if you may want them again.', 'Start empty', startEmpty);
+                else if (action === 'builtin') confirmModal('Use the Page\'s Own Bookmarks?', 'This removes your changes and goes back to the bookmarks inside index.html.', 'Go back', useBuiltIn);
+            }));
+        }
+        document.getElementById('boardBtn').addEventListener('click', showBoardModal);
+
+        // ===== FIRST VISIT =====
+        // Shown only while the page still holds the sample bookmarks it ships with.
+        const SAMPLE_ID = '6c02e6ba';
+
+        function finishWelcome() {
+            document.querySelector('.welcome')?.remove();
+            storeSet(STORE.welcomed, '1');
+        }
+
+        function showWelcome() {
+            const box = document.createElement('div');
+            box.className = 'welcome';
+            box.innerHTML = `
+                <p><strong>These are sample bookmarks.</strong> Most of them need the internet. Where do you want to start?</p>
+                <div class="board-actions">
+                    <button class="modal-btn" data-welcome="empty">Start empty</button>
+                    <button class="modal-btn" data-welcome="browser">Import browser bookmarks</button>
+                    <button class="modal-btn" data-welcome="restore">Restore a backup</button>
+                    <button class="modal-btn" data-welcome="keep">Keep the samples</button>
+                </div>`;
+            box.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+                const action = btn.dataset.welcome;
+                if (action === 'empty') startEmpty();
+                else if (action === 'browser') importBrowserBookmarks(true);
+                else if (action === 'restore') restoreBackup();
+                else finishWelcome();
+            }));
+            document.querySelector('.grid').before(box);
+        }
+
+        // ===== START =====
         document.querySelectorAll('.column').forEach(col => {
-            const btn = document.createElement('div');
-            btn.className = 'column-import-btn';
-            btn.innerHTML = '+ Import Widget';
-            btn.addEventListener('click', () => importWidget(col));
-            col.appendChild(btn);
+            const actions = document.createElement('div');
+            actions.className = 'column-actions';
+            [['+ New Widget', showNewWidgetModal], ['+ Import Widget', importWidget]].forEach(([label, run]) => {
+                const btn = document.createElement('button');
+                btn.className = 'column-import-btn';
+                btn.textContent = label;
+                btn.addEventListener('click', () => run(col));
+                actions.appendChild(btn);
+            });
+            col.appendChild(actions);
         });
 
-        // Re-attach listeners to existing widgets
+        document.querySelectorAll('.widget').forEach(widget => {
+            widget.dataset.key = uniqueWidgetId(getWidgetTitle(widget), widget);
+        });
+
+        // What index.html itself contains, to go back to and to notice when a newer page replaces this one
+        const builtInBoard = readBoard();
+        const builtInId = (() => {
+            const text = JSON.stringify(builtInBoard.widgets.map(w => [w.title, (w.bookmarks || []).map(b => [b.title, b.url]), (w.html || '').replace(/<[^>]*>|\s+/g, '')]));
+            let hash = 0x811c9dc5;
+            for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;
+            return hash.toString(16);
+        })();
+
         document.querySelectorAll('.widget').forEach(widget => {
             attachWidgetListeners(widget);
+            widget.querySelectorAll('.bookmark').forEach(attachBookmarkContextMenu);
         });
 
+        (function start() {
+            const saved = readSavedBoard();
+            if (saved) {
+                renderBoard(saved);
+                if (saved.builtIn !== builtInId) {
+                    saveBoard(); // remembers the new page, so this is said once
+                    showToast('The bookmarks inside this page have changed. You still see your own. To switch, open Board.', null, 9000);
+                }
+                return;
+            }
+            restoreLayout();
+            refreshPage();
+            if (builtInId === SAMPLE_ID && storeGet(STORE.layout) === null && storeGet(STORE.welcomed) === null) showWelcome();
+        })();
+
         // Close menus when clicking outside
-        document.addEventListener('click', () => {
-            document.querySelectorAll('.widget-menu.active').forEach(m => m.classList.remove('active'));
-            const ctxMenu = document.querySelector('.bookmark-context-menu.active');
-            if (ctxMenu) ctxMenu.classList.remove('active');
-        });
+        document.addEventListener('click', closeMenus);
 
         // ===== THEME ENGINE =====
         const themes = {
@@ -2729,6 +3630,9 @@
                 '--font-body': "'IBM Plex Sans', system-ui, -apple-system, sans-serif",
             },
             'arctic': {
+                '--header-bg': 'rgba(255, 255, 255, 0.92)',
+                '--input-bg': 'rgba(37, 99, 235, 0.05)',
+                '--input-bg-focus': '#ffffff',
                 '--bg-dark': '#f0f2f5',
                 '--bg-dark-secondary': '#e4e8ec',
                 '--bg-overlay': 'rgba(240, 242, 245, 0.9)',
@@ -2780,137 +3684,75 @@
             }
         };
 
+        // Settings that only some themes change. Listed here so switching away resets them.
+        const themeExtras = ['--header-bg', '--input-bg', '--input-bg-focus'];
+
         function applyTheme(themeName) {
-            const theme = themes[themeName];
-            if (!theme) return;
+            if (!Object.prototype.hasOwnProperty.call(themes, themeName)) return;
             const root = document.documentElement;
-            Object.entries(theme).forEach(([prop, value]) => {
+            themeExtras.forEach(prop => root.style.removeProperty(prop));
+            Object.entries(themes[themeName]).forEach(([prop, value]) => {
                 root.style.setProperty(prop, value);
             });
-            try {
-                localStorage.setItem('startme-theme', themeName);
-            } catch(e) {}
             // Update the dropdown to reflect current theme
-            const picker = document.getElementById('themePicker');
-            if (picker) picker.value = themeName;
+            document.getElementById('themePicker').value = themeName;
+        }
+
+        function setTheme(themeName) {
+            applyTheme(themeName);
+            dropUndo();
+            warnIfNotSaved(storeSet(STORE.theme, document.getElementById('themePicker').value));
         }
 
         // Theme picker event listener
-        document.getElementById('themePicker').addEventListener('change', (e) => {
-            applyTheme(e.target.value);
-        });
+        document.getElementById('themePicker').addEventListener('change', (e) => setTheme(e.target.value));
 
         // Restore saved theme on load
-        (function() {
-            let saved;
-            try { saved = localStorage.getItem('startme-theme'); } catch(e) {}
-            if (saved && themes[saved]) {
-                applyTheme(saved);
-            }
-        })();
+        applyTheme(storeGet(STORE.theme));
 
         // ===== KEYBOARD SHORTCUTS =====
         document.addEventListener('keydown', (e) => {
-            // Don't trigger shortcuts when typing in an input/textarea
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
-                if (e.key === 'Escape') {
-                    e.target.blur();
-                    // Clear search inputs and restore bookmarks
-                    if (e.target.classList.contains('widget-search-input') || e.target.id === 'bookmarkSearch') {
-                        e.target.value = '';
-                        e.target.dispatchEvent(new Event('input'));
-                    }
-                    // Restore all bookmarks if global search was used
-                    document.querySelectorAll('.bookmark').forEach(b => b.style.display = '');
+            const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
+            const ctrl = e.ctrlKey || e.metaKey;
+            const key = e.key.toLowerCase();
+            const modal = document.querySelector('.modal-overlay');
+
+            // Escape: close the dialog, else the menu, else clear the search
+            if (e.key === 'Escape') {
+                if (modal) { closeModal(modal); return; }
+                if (document.querySelector('.widget-menu.active, .bookmark-context-menu.active')) { closeMenus(); return; }
+                if (e.target.classList?.contains('widget-search-input')) {
+                    e.target.value = '';
+                    e.target.dispatchEvent(new Event('input'));
                 }
+                if (typing) e.target.blur();
+                clearSearch();
                 return;
             }
+            if (typing || modal) return;
 
-            // Escape — close modals, menus
-            if (e.key === 'Escape') {
-                document.querySelectorAll('.modal-overlay').forEach(m => m.remove());
-                document.querySelectorAll('.widget-menu.active').forEach(m => m.classList.remove('active'));
-                const ctx = document.querySelector('.bookmark-context-menu.active');
-                if (ctx) ctx.classList.remove('active');
-                // Restore all bookmarks visibility
-                document.querySelectorAll('.bookmark').forEach(b => b.style.display = '');
+            // "/" or Ctrl+K: focus global search
+            if ((e.key === '/' && !ctrl) || (ctrl && key === 'k')) {
+                e.preventDefault();
+                headerSearch.focus();
             }
 
-            // "/" or Ctrl+K — focus global search
-            if (e.key === '/' || (e.ctrlKey && e.key === 'k')) {
+            // Ctrl+E: toggle collapse all widgets
+            if (ctrl && !e.shiftKey && key === 'e') {
                 e.preventDefault();
-                const search = document.getElementById('bookmarkSearch') || document.getElementById('googleSearch');
-                if (search) search.focus();
-            }
-
-            // Ctrl+E — toggle collapse all widgets
-            if (e.ctrlKey && e.key === 'e') {
-                e.preventDefault();
-                const widgets = document.querySelectorAll('.widget');
-                const anyExpanded = Array.from(widgets).some(w => !w.classList.contains('collapsed'));
-                widgets.forEach(w => {
-                    if (anyExpanded) w.classList.add('collapsed');
-                    else w.classList.remove('collapsed');
-                });
+                const widgets = Array.from(document.querySelectorAll('.widget'));
+                const collapse = widgets.some(w => !w.classList.contains('collapsed'));
+                widgets.forEach(w => setCollapsed(w, collapse));
                 saveLayout();
-                showToast(anyExpanded ? 'All widgets collapsed' : 'All widgets expanded');
+                showToast(collapse ? 'All widgets collapsed' : 'All widgets expanded');
             }
 
-            // Ctrl+Shift+E — export full dashboard backup
-            if (e.ctrlKey && e.shiftKey && e.key === 'E') {
+            // Ctrl+Shift+E: save a full backup
+            if (ctrl && e.shiftKey && key === 'e') {
                 e.preventDefault();
                 exportFullDashboard();
             }
         });
-
-        // ===== FULL DASHBOARD EXPORT/IMPORT =====
-        function exportFullDashboard() {
-            const data = {
-                version: 2,
-                exportedAt: new Date().toISOString(),
-                theme: document.getElementById('themePicker')?.value || 'cyberpunk',
-                widgetStyles: loadWidgetStyles(),
-                layout: [],
-                widgets: []
-            };
-            document.querySelectorAll('.column').forEach((col, colIndex) => {
-                const colWidgets = [];
-                col.querySelectorAll('.widget').forEach(w => {
-                    const id = getWidgetId(w);
-                    const isText = !!w.querySelector('.text-widget-body');
-                    const widgetData = {
-                        id,
-                        collapsed: w.classList.contains('collapsed'),
-                        column: colIndex,
-                        isText,
-                    };
-                    if (isText) {
-                        widgetData.html = w.querySelector('.text-widget-body')?.innerHTML || '';
-                    } else {
-                        widgetData.bookmarks = [];
-                        w.querySelectorAll('.bookmark').forEach(b => {
-                            widgetData.bookmarks.push({
-                                title: b.querySelector('.bookmark-link')?.textContent?.trim() || '',
-                                url: b.href || '',
-                                iconColor: b.querySelector('.bookmark-icon')?.style?.background || '',
-                                iconText: b.querySelector('.bookmark-icon')?.textContent?.trim() || ''
-                            });
-                        });
-                    }
-                    data.widgets.push(widgetData);
-                    colWidgets.push({ id, collapsed: widgetData.collapsed });
-                });
-                data.layout.push(colWidgets);
-            });
-            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `hotlaunch-backup-${new Date().toISOString().slice(0,10)}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Dashboard exported');
-        }
     </script>
 </body>
 </html>

@@ -1,0 +1,9 @@
+# Keep every byte as committed, so SHA256SUMS still matches on Windows
+* -text
+
+# Left out of the release zip and GitHub's "Download ZIP"
+.gitattributes           export-ignore
+CLAUDE-CODE-CONTEXT.md   export-ignore
+overnight-prompt         export-ignore
+index.backup.*           export-ignore
+tests                    export-ignore
